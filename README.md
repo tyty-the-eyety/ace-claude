@@ -28,13 +28,21 @@ proof; all of them build clean with `ibmint package`.
 ace-claude/            The skill itself — copy this into your Claude Code skills dir.
 ├── SKILL.md           Authoritative node/ESQL reference (read first).
 ├── CLAUDE.md          Optional autonomous build-and-verify loop (a template — set your paths).
+├── Projects.md        All four project types: Application, REST API, Shared Library, Static Library.
+├── NodeTypes.md       Extended node reference: XSD property lookup, broker schema computeExpression, full node table.
+├── EsqlGuide.md       ESQL extended guide: BROKER SCHEMA placement, XML→JSON step-by-step, validity guardrails.
+├── ReviewChecklist.md Pre-flight + post-creation checklist: project scaffold, node rules, ESQL correctness, simplicity.
+├── TestCases.md       Test authoring guide: taxonomy, naming, coverage strategy, per-node patterns, anti-patterns, CI.
+├── Testing.md         Harness mechanics: NodeSpy/NodeStub API, gotchas, async pair, error decoder (runtime-proven).
 ├── ODBC.md JDBC.md    Step-by-step database enablement runbooks.
 ├── DFDL.md            DFDL domain runbook.
 ├── PolicyProject.md   Policy project scaffolding + attachment.
 ├── IntegrationServer.md  Starting / testing / stopping a headless server.
 ├── LEARNINGS.md       Log of non-obvious gotchas discovered while building.
 ├── examples/          Copy-ready, runtime-verified snippets per capability.
-└── <Connector>.md     Per-connector notes (S3, Salesforce, Jira, ServiceNow, ...).
+├── ConnectorIndex.md  Three-tier connector index: runtime-proven → documented → reference-only (92).
+├── <Connector>.md     Per-connector notes — runtime-proven: AmazonS3, Slack; documented: Box, Dropbox, GitHub, GitLab, GoogleCloudStorage, IBMCloudant, Jenkins, Jira, MicrosoftAzure*, Redis, Salesforce, ServiceNow.
+└── connectors/        Additional connector reference docs (92 connectors, documented-not-runtime-proven).
 
 demo-apps/             Full deployable ACE projects, one per proven capability.
 ```
@@ -127,11 +135,11 @@ Two things worth knowing specifically:
 - **Known issue — `DB_NODE_APP`:** the ACE Toolkit reports three errors on the
   `LookupTier` DatabaseRetrieve node ("Mandatory table name property is is not
   valid…", plus unset `Value` / `Value Type`). The app **packages, deploys and
-  runs correctly**, and the same file validates clean via `mqsicreatebar`. The
+  runs correctly**. Both the Toolkit editor and `mqsicreatebar -cleanBuild`
+  report these as `BIP0965E`; use `ibmint package` for this app. The
   DatabaseRetrieve msgflow grid is undocumented for hand-authored XML (see
-  `ace-claude/examples/dbnode/README.md`), and the Toolkit's editor validator
-  does not treat `operator="ASC"` SELECT-column rows the way the runtime does.
-  Logged for a future fixpack review; not a functional defect.
+  `ace-claude/examples/dbnode/README.md`) and the validator does not handle
+  `operator="ASC"` SELECT-column rows correctly. Not a functional defect.
 
 ## Credits & origin
 

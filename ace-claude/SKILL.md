@@ -21,11 +21,11 @@ The `examples/` subfolder alongside this skill contains annotated reference file
 | `examples/subflow_terminals.subflow` | Correct `InTerminal.Input` / `OutTerminal.Output` xmi:ids, `subflowImplFile` warning |
 | `examples/esql_patterns.esql` | DECLARE placement, repeating elements, FOR loop, datetime `HH`, error handlers, namespace mapping |
 
-> **`Testing.md` — load only when the task is testing.** Read it before writing
-> or debugging a test project, a JUnit test class, or a `testproject.descriptor`.
-> It covers the harness model, `NodeSpy`/`NodeStub`, assertion styles and the
-> classpath. **Do not read it when authoring flows, ESQL, Java or maps** —
-> nothing in it applies to creating artifacts.
+> **Testing — load both files when the task is writing or debugging tests:**
+> - `TestCases.md` — test type taxonomy (Unit/Component/Integration), naming conventions, per-node-type patterns, coverage strategy, anti-patterns, CI integration. **Read this first when writing a new test.**
+> - `Testing.md` — harness model, `NodeSpy`/`NodeStub` mechanics, assertion styles, classpath, async pairs, error decoder. **Read this when debugging a test that isn't working.**
+>
+> **Do not read either file when authoring flows, ESQL, Java or maps** — nothing in them applies to creating flow artifacts.
 
 **Runtime-verified capability folders** (ACE 13.0.2.2 — deployed, driven, observed;
 each has its own README with the gotchas). Prefer these:
@@ -81,23 +81,29 @@ non-existent Amazon S3 `authenticationMethod`, a `gen/` schema rule that stops
 apps starting). Fix the prose when you find a disagreement.
 
 #️ **CRITICAL: Pre-Creation Validation**
-Before creating **ANY** artifacts, you **MUST**:
-- Read the **ENTIRE** relevant section for the node/project type
-- Read the `LEARNINGS.md` section for that node family
-- Verify the **EXACT** xmi:type **and** the `xmlns:` URI it maps to, preferring a
-  runtime-verified file in `demo-apps/` or `examples/` over any table
-- Verify the **EXACT** project natures required
-- Treat the four generic `examples/*.msgflow`/`.esql` files listed above as
-  illustrative only; the per-capability folders (`examples/s3/`, `examples/kafka/`,
-  `examples/dbnode/`, `examples/eda/`, ...) and `demo-apps/` are the verified ones
+Before creating **ANY** artifacts:
+1. Read the relevant section of this file for the node/project type
+2. Read the `LEARNINGS.md` section for that node family — non-obvious encodings live there
+3. Verify `xmi:type` and `xmlns:` URI from a runtime-proven file in `demo-apps/` or `examples/` — do NOT derive from the node type name alone
+4. Verify the exact project natures and required files for the project type
+5. **Copy a working file and adapt it.** Do not assemble msgflow XML from scratch.
+6. If a node requires a value the user has not provided (queue name, URL path, etc.), ask for it — do not silently invent one.
+
+> The per-capability folders (`examples/s3/`, `examples/eda/`, `examples/dbnode/`, ...) and `demo-apps/` are runtime-verified ground truth. The four generic `examples/*.msgflow` files at the top level are illustrative only.
+
+> **Before responding:** run through `ReviewChecklist.md` — it is the companion post-creation checklist for every artifact this skill produces.
 
 # Workflow
-1. **Create an ACE Toolkit Application Project**
-   - If the user did not mention an existing Application project, you should create one. 
-   - The ACE Toolkit Application Project provides a location where output files such as *.msgflow, *.esql, *.msp will be created.
-   - When generating .msgflow files or .esql files they should always be created inside an ACE Toolkit Application project.
-   - If you have not been given a name for the ACE Toolkit Application project, use the same name as the message flow (without the .msgflow file extension)
-   - An ACE Toolkit Application project is a specialized form of an Eclipse project
+
+> **Project scaffolding reference:** `Projects.md` contains the complete, copy-ready scaffold for all four ACE Toolkit project types: Application, REST API, Shared Library and Static Library. Read it before creating any project of these types.
+
+1. **Create an ACE Toolkit project**
+   - **Application project** — use for standalone message flows, ESQL, maps. See `Projects.md` → Application Projects.
+   - **REST API project** — use when the user asks ACE to expose a REST API, or supplies a Swagger/OpenAPI document. See `Projects.md` → REST API Projects.
+   - **Shared/Static Library project** — use when the user wants to share resources across applications. See `Projects.md` → Shared/Static Library Projects.
+   - If the user did not mention an existing project, create a new one of the appropriate type.
+   - When generating .msgflow or .esql files they MUST go inside an ACE Toolkit project of one of the above types.
+   - If you have not been given a project name, use the message flow name (without the `.msgflow` extension) for Application and REST API projects; ask for the name for Library projects.
 
 2. **Create the .project file**
    - If you created a new ACE Toolkit Application Project it **MUST** contain a .project file.
@@ -272,6 +278,7 @@ Before creating **ANY** artifacts, you **MUST**:
    - Before adding any node, you **MUST** verify its xmi:type namespace prefix in the list below
    - When adding a node to a message flow, the xml element called nodes inside the message flow file **MUST** have an xmi:type attribute
    - Node xmi:type prefixes **MUST** come from the authoritative tables below. Do NOT guess or invent prefixes. If ACE is installed locally, you may optionally verify against `<ACE_INSTALL_DIR>/common/schemas/MessageFlow/MessageFlow.xsd`, but the tables take precedence.
+   - For XSD property name lookup (UI label → XML attribute), broker schema `computeExpression` format, and subflow broker schema xmi:type format: read **`NodeTypes.md`**
 
 ### Node label conventions
    - MQ Input, MQ Output, MQ Get and other MQ-type node labels **MUST** be the queue name they are configured with (e.g. `string="INPUT.QUEUE"`).
@@ -625,6 +632,8 @@ See `examples/mqpubsub/` for both publish routes plus the MQSC definitions.
 
 ### Connector Request node general rules
 
+> **Finding the right connector guide:** read `ConnectorIndex.md` — it maps every supported connector to its guide file and states whether it is runtime-proven or reference-only.
+
 For **every** `ComIbmApplicationConnectorRequest_*` node, you **MUST**:
 1. Set `schemaPrefix="gen/<FlowName>.<ConnectorLabel>_Request"` where `<ConnectorLabel>` matches the connector `.md` filename without extension (e.g. `AmazonS3` for `AmazonS3.md`).
 2. Create two JSON schema files in the `gen/` subdirectory of the Application project:
@@ -637,6 +646,10 @@ For **every** `ComIbmApplicationConnectorRequest_*` node, you **MUST**:
    not start. (Runtime-verified 2026-09-06; earlier revisions of this rule said
    to create empty files, which was wrong.)
 3. Set `policyUrl="{<PolicyProjectName>}:<PolicyName>"`. Read the connector's `.md` file for the policy XML example and the allowed `displayName`/`action`/`businessObject` combinations. Read `PolicyProject.md` for Policy Project scaffolding rules.
+
+   **Where to find connector docs:**
+   - Runtime-proven connectors (AmazonS3, Box, Dropbox, GitHub, GitLab, GoogleCloudStorage, IBMCloudant, Jenkins, Jira, MicrosoftAzureBlobstorage, MicrosoftExcelOnline, MicrosoftSharePoint, Redis, Salesforce, ServiceNow, Slack): root-level `<ConnectorName>.md` files in this skill.
+   - All other connectors (92 additional): `connectors/<connectorname>.md` in this skill. These are documented-not-runtime-proven; the general rules above still apply.
 
 #### Connector actions: which ones can be hand-authored
 
@@ -778,11 +791,14 @@ guessing; e.g. `amazons3: --secret-access-key <arg> --access-key-id <arg>`.
 
 #### Subflow nodes
    - A subflow file follows the same root structure as any other msgflow file but contains `eflow:FCMSource` and `eflow:FCMSink` nodes. The subflow's `nsURI` and `nsPrefix` are set to its filename (e.g. `copy_msg_headers.msgflow`).
+   - A subflow must not be just Input wired to Output — include at least a Passthrough node (`ComIbmPassthru.msgnode:FCMComposite_1`) between them if no other content was requested.
+   - **Shared library placement:** a subflow inside a Shared Library **must not** go in the project root (default broker schema). Place it in a named subdirectory — that subdirectory name becomes the broker schema.
    - To reference a subflow from a parent flow:
      1. Add `xmlns:<subflowName>.msgflow="<subflowName>.msgflow"` to the parent's root `<ecore:EPackage>` element.
      2. Add a node with `xmi:type="<subflowName>.msgflow:FCMComposite_1"` and `subflowImplFile="<subflowName>.msgflow"`.
      3. Into the subflow: `targetTerminalName="InTerminal.Input"`. Out of the subflow: `sourceTerminalName="OutTerminal.Output"`. Note the capital I/O — these differ from regular node terminals.
      4. Label the subflow node with the subflow's name.
+   - **Subflow in a Shared Library (cross-library reference):** the xmi:type in the parent `.msgflow` must include the broker schema name. For a subflow `MySubflow.subflow` in schema `MySchema` inside library `MyLib`: `xmi:type="MySchema/MySubflow.subflow:FCMComposite_1"`. See `NodeTypes.md` for the full broker schema format.
    - The ESQL module naming convention for a Compute node inside a subflow is `<subflowName>_Compute`, in a file named `<subflowName>.esql`.
 
 #### Kafka nodes (runtime-proven)
@@ -1240,6 +1256,8 @@ wins at runtime.
    SET outRef.address.line2 = CASE WHEN line2 = '' THEN NULL ELSE line2 END;
    ```
 
+   > For the XML→JSON step-by-step transformation guide (repeatability table, array/object creation, FIELDVALUE, index tracking), BROKER SCHEMA file placement rules, and ESQL validity guardrails: read `EsqlGuide.md`.
+
    #### Building JSON domain output
 
    To build a JSON body in OutputRoot:
@@ -1343,20 +1361,5 @@ wins at runtime.
 
 # Task Completion Checklist
 
-Before completing the task, verify:
-- [ ] All requested artifacts created
-- [ ] All node xmi:type prefixes taken from the authoritative tables in this skill (not guessed or copied from example files)
-- [ ] All Compute nodes have: descriptive snake_case label and `computeExpression` pointing to the correct ESQL module; `computeMode` set **only** if ESQL touches `OutputLocalEnvironment`/`OutputDestination`
-- [ ] All ApplicationConnector Request nodes have: `schemaPrefix`, `policyUrl`, and empty `gen/` schema files created
-- [ ] Node labels follow conventions (MQ=queue name, HTTP Input=URL path, HTTP Request=URL, Route=`route_desc`, Compute=snake_case verb)
-- [ ] Every WSRequest node has: `httpVersion="1.1"`, `protocol="TLS"`, `messageDomainProperty` (not `responseDomainProperty`) — **verify by reading the msgflow XML, not by smoke-testing: the runtime does not enforce these and a non-conforming node still returns 200**
-- [ ] Every File Input / File Output node has an **absolute** `inputDirectory` / `outputDirectory` (relative paths fail at startup with `BIP3333E`), and no path embedded in the node label
-- [ ] Any Compute node that sets `OutputLocalEnvironment.Destination.File.Name` has `computeMode="destinationAndMessage"`, and reads the source filename from `InputLocalEnvironment.File.Name` (never `ComIbmFileInput.Response.FileName`, which silently resolves to NULL)
-- [ ] Every MQ Input node that needs a specific parser uses `messageDomainProperty=` (not `messageDomain=`)
-- [ ] No ESQL variable or parameter named `out` or `in` (reserved words)
-- [ ] ESQL: uses `InputRoot.*[<]` (unquoted) not deprecated `InputRoot.*[LAST]`
-- [ ] ESQL: no `CARDINALITY` inside loops; no consecutive Compute nodes without justification
-- [ ] ESQL: datetime format strings use `HH` (24-hour) not `hh` (12-hour)
-- [ ] ESQL: InputRoot/simple-variable DECLAREs are at the top; OutputRoot REFERENCEs are declared after their path is created
-- [ ] Import instructions printed if any new ACE Toolkit Application project was created
+Before responding, run through **`ReviewChecklist.md`** — it covers project scaffold, flow nodes, Compute/WSRequest/File/MQ/connector node rules, ESQL correctness (cross-domain assignment, JSON arrays, FIELDVALUE, RANDOM vs RAND, reserved words, datetime format, DECLARE placement), simplicity, and the final response requirements.
 

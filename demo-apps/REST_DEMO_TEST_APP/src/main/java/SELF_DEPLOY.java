@@ -21,7 +21,7 @@ import com.ibm.integration.test.v1.*;
  */
 public class SELF_DEPLOY {
 
-	private static final String BAR_DIR = "/path/to/probebars";
+	private static final String BAR_DIR = "/tmp/ace_probebars";
 	private static final String APP     = "DEPLOY_PROBE_APP";
 	private static final String FLOW    = "PROBE_MF";
 

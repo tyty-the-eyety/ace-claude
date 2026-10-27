@@ -1,4 +1,4 @@
-# Flow unit test examples — worked test classes (runtime-proven, 29/29 pass)
+# Flow unit test examples — worked test classes (runtime-proven, 29/29 pass, ACE 13.0.2.2)
 
 Copy-ready JUnit 5 test classes for the ACE test harness. **Read `../../Testing.md`
 first** — it carries the harness model, the setup, and every rule these files
@@ -38,6 +38,16 @@ cycle to find, so they are worth keeping as a reference but do not belong in a
 real project's suite. `SELF_DEPLOY` additionally has a **side effect**: it really
 deploys an app into `<work-dir>/run/` and leaves it there, and it is what takes
 the suite from ~2s to ~12s.
+
+`SELF_DEPLOY.java` requires setup: package `DEPLOY_PROBE_APP` as `DEPLOY_PROBE.bar`
+and place it in a directory you control, then set `BAR_DIR` in `SELF_DEPLOY.java`
+to that path. The file ships with `/tmp/ace_probebars` as the default; create the
+directory and drop the bar there before running:
+```bash
+mkdir -p /tmp/ace_probebars
+ibmint package --input-path <WORKSPACE> --output-bar-file /tmp/ace_probebars/DEPLOY_PROBE.bar \
+  --project DEPLOY_PROBE_APP
+```
 
 ## The three traps most likely to bite you
 

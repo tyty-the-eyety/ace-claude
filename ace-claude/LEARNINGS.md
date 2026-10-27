@@ -421,15 +421,25 @@ Eclipse validators at all. `mqsicreatebar -data <workspace> -a <app> -cleanBuild
 does — it reproduces the Toolkit's Problems view headlessly, with no GUI. Four
 defects were found this way in projects that had always packaged clean:
 
-- **DatabaseRetrieve query-element rows must have `valueType` and `value` *set*,
-  or the attributes absent entirely — never present-but-empty.** A SELECT-column
-  row (`operator="ASC"`) binds no value, so `valueType="" value=""` looks
-  harmless and is accepted at runtime, but the Toolkit validator rejects it with
-  THREE errors from one cause, including a misleading
-  `Mandatory table name property is is not valid ... for row '1'` (sic — the
-  doubled "is" is IBM's typo). The table name is not the problem. Deleting the
-  two empty attributes clears all three; supplying a dummy value also works but
-  lies about the row's meaning.
+- **`mqsicreatebar -cleanBuild` cannot validate `DB_NODE_APP` (DatabaseRetrieve
+  SELECT-column rows).** The validator reports three errors on every
+  DatabaseRetrieve node that uses `operator="ASC"` SELECT-column rows — a
+  misleading `Mandatory table name property is is not valid ... for row '1'`
+  (sic — the doubled "is" is IBM's typo) plus "Unset mandatory property Value
+  Type/Value". Neither removing the empty `valueType="" value=""` attributes
+  nor any other XML adjustment clears them: the validator simply does not
+  understand hand-authored SELECT-column grid rows regardless of content. Use
+  `ibmint package` for this app — it builds, deploys and runs correctly.
+- **`mqsicreatebar -cleanBuild` workspace markers are sticky and cross-
+  project.** When building a project A that has validator errors, those
+  error markers stay in the workspace metadata. Any subsequent
+  `mqsicreatebar` run — even targeting a completely unrelated project B —
+  sees those markers and fails with `BIP0965E` ("Workspace has errors").
+  Recovery: `rm -rf <workspace>/.metadata` then build projects that have no
+  validator errors BEFORE building the problem project. Or, exclude the
+  problem project from the workspace entirely for batch validation runs.
+  This affects all projects in the same `-data <workspace>` path
+  simultaneously.
 - **JavaCompute projects: `com.ibm.etools.mft.jcn.JCN_CONTAINER` may not
   resolve.** Symptom: `JDBC_TransactionType cannot be resolved to a variable`
   (it is a nested enum of `MbJavaComputeNode`, inherited and referenced

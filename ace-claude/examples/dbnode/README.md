@@ -33,3 +33,10 @@ this from its grid UI):
    an unwired keyNotFound on an HTTP flow means a timed-out client.
 6. `dataSourceName` accepts a `{policyProject}:policy` JDBCProviders
    reference, exactly like getJDBCType4Connection in JavaCompute.
+
+**Packaging note:** `mqsicreatebar -cleanBuild` reports `BIP0965E` on
+`DB_NODE_APP` — the validator does not handle DatabaseRetrieve SELECT-column
+rows (`operator="ASC"`/`"DESC"`) correctly for hand-authored XML. Use
+`ibmint package` to build this app; it compiles, deploys and runs correctly.
+See LEARNINGS.md "DatabaseRetrieve query-element rows" for the three
+misleading error messages (doubled "is", wrong root cause).

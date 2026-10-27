@@ -9,6 +9,8 @@
 **Read this before writing or debugging a test project.** It is not needed for
 authoring flows — nothing here applies to msgflow or ESQL authoring.
 
+Read `TestCases.md` for test type taxonomy (Unit/Component/Integration), naming conventions, coverage strategy, per-node-type patterns, anti-patterns, and CI integration. This file covers the mechanics; TestCases.md covers how to write good tests.
+
 ---
 
 ## The mental model: a mock layer on a live server, not a sandbox
