@@ -202,10 +202,38 @@ One short entry each; newest at the bottom.
 - Nillable round trip works: `nillable="true"` + `nilValue="%ES;"` — empty
   `dept=` parses to SQL NULL and lands as JSON `null`.
 
-## EDA nodes: Aggregation / Collector / Resequence (all three runtime-proven)
+## EDA nodes: Aggregation / Collector / Resequence (runtime-proven — see fix-pack matrix)
 
 Working examples: `examples/eda/` (copy-ready flows); workspace proofs
 `MQ_AGGREGATION_APP`, `MQ_COLLECTOR_APP`, `MQ_RESEQUENCE_APP`.
+
+- **⚠️ Collector dynamic-terminal encoding — `terminalNodeID` is the BARE label,
+  not `InTerminal.<label>`.** This was mis-encoded in an earlier version of this
+  example and misdiagnosed as a 13.0.8/13.0.9 "runtime regression." It was not a
+  regression: the id had the `InTerminal.` prefix baked in
+  (`terminalNodeID="InTerminal.legA"`), so the real terminal became
+  `InTerminal.InTerminal.legA` and the connection to it failed
+  `BIP2248E: terminal 'legA' cannot be found` → BIP9320E, flow won't start.
+  **13.0.2.2 tolerated the malformed id; 13.0.8/13.0.9 tightened terminal
+  resolution and correctly rejected it.** The correct form (now runtime-proven on
+  13.0.9.0, both standalone and managed node) is:
+  ```
+  <inTerminals terminalNodeID="legA" dynamic="true" label="legA"/>
+  <connections ... targetTerminalName="legA"/>   <!-- connection target is ALSO bare -->
+  ```
+  Lesson for upgrade testing: a `grep`-for-the-label "proof" (the `.cmf` contains
+  `legA`) proves nothing about terminal *identity* — a stricter parser surfacing a
+  latent authoring bug looks exactly like a runtime regression. Aggregation and
+  ReSequence are fine on every tested level (13.0.2.2 / 13.0.8.0 / 13.0.9.0).
+- **Always set `collectionExpiry` on a Collector** (seconds; e.g. `60`). Without
+  it a partial collection that never completes is held forever. An expired partial
+  collection fires the node's `expire` output terminal.
+- **Collector error/timeout terminals:** `out` (complete), `expire` (timed-out
+  partial), `catch` (downstream exception), `failure` (node processing failure).
+  Wire `catch`/`failure`/`expire` to a handler so nothing is silently dropped —
+  e.g. a Compute that builds a diagnostic and `THROW USER EXCEPTION`s (catch/failure
+  carry an `InputExceptionList`; expire does not, so detect the null and treat it as
+  the timeout case). See `examples/eda/MQ_COLLECTOR_MF_ThrowError.esql`.
 
 - **Queue manager prerequisites (both required):** a server-wide
   `defaultQueueManager` in `server.conf.yaml`/overrides (per-node MQEndpoint
@@ -241,14 +269,16 @@ Working examples: `examples/eda/` (copy-ready flows); workspace proofs
 - **Aggregation policy attaches through `aggregateName` itself**:
   `aggregateName="{proj}:policy"` on both AggregateControl and AggregateReply
   (runtime-proven; policy supplies timeoutInterval etc.).
-- **Collector dynamic input terminals** are declared as
-  `<inTerminals terminalNodeID="InTerminal.legA" dynamic="true" label="legA"/>`
-  child elements, with connections targeting `targetTerminalName="InTerminal.legA"`.
+- **Collector dynamic input terminals** are declared with the **BARE label** as
+  the id: `<inTerminals terminalNodeID="legA" dynamic="true" label="legA"/>`
+  child elements, with connections targeting `targetTerminalName="legA"` (also
+  bare). Do NOT put `InTerminal.` in the id — see the ⚠️ note earlier in this
+  section for why that breaks on 13.0.8/13.0.9.
 - **msgflow "table" properties serialize as REPEATED elements named after the
   table, row values as attributes** — same convention as the Route node's
   `<filterTable .../>` rows. Collector:
-  `<eventHandlerPropertyTable terminal="legA" quantity="1" timeout="0"/>` per
-  terminal. The XSD's nested `<eventHandlerProperty>` row-element form parses
+  `<eventHandlerPropertyTable terminal="legA" quantity="1" correlationPath="" correlationPattern=""/>`
+  per terminal (the Toolkit-written form). The XSD's nested `<eventHandlerProperty>` row-element form parses
   to an EMPTY table at runtime → NPE deep in `CollectorNode.addToCollections`
   on every message. The `terminal` column is the bare label (no prefix).
 - **Collector output tree is `InputRoot.Collection`** with a `CollectionName`
@@ -718,6 +748,13 @@ Eclipse Mosquitto 2, Toolkit-validated (0 problems).
   MQ objects — worth showing side by side when explaining ACE messaging.
 - Subscriber metadata: `LocalEnvironment.MQTT.Input` with `Topic`,
   `QualityOfService`, `Duplicate`, `Retained`.
+- **`clientId` must be alphanumeric for broker portability** (proven 2026-11-03
+  against two brokers). Mosquitto accepts any id, but IBM MQ's native MQTT broker
+  (MQ Telemetry / MQXR) maps the clientId onto an MQ object name and rejects a
+  hyphenated id such as `ace-mqtt-pub` at connect: `CONNACK 2 identifier rejected`
+  surfaced as `BIP4311E ... 'Invalid client ID'`. Example clientIds are therefore
+  `acemqttpub`/`acemqttsub`, which work on both. (The MQXR server-side setup is MQ
+  admin, not ACE — see the "Alternative: MQXR" note in `examples/mqtt/README.md`.)
 - Mosquitto 2.x listens only on localhost inside its container unless given a
   config with `listener 1883 0.0.0.0` and `allow_anonymous true` — without it the
   broker looks up but nothing can connect.

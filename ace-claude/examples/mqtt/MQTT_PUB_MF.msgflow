@@ -12,7 +12,7 @@
       <nodes xmi:type="ComIbmCompute.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_2" location="300,140" computeExpression="esql://routine/#MQTT_PUB_MF_Build.Main">
         <translation xmi:type="utility:ConstantString" string="build_payload"/>
       </nodes>
-      <nodes xmi:type="com_ibm_connector_mqtt_ComIbmOutput.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_3" location="540,140" connectorName="MQTT" clientId="ace-mqtt-pub" topicName="ace/mqtt/orders" hostName="localhost" port="1883" qos="0" useSSL="false">
+      <nodes xmi:type="com_ibm_connector_mqtt_ComIbmOutput.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_3" location="540,140" connectorName="MQTT" clientId="acemqttpub" topicName="ace/mqtt/orders" hostName="localhost" port="1883" qos="0" useSSL="false">
         <translation xmi:type="utility:ConstantString" string="mqtt_publish"/>
       </nodes>
       <nodes xmi:type="ComIbmCompute.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_4" location="770,140" computeExpression="esql://routine/#MQTT_PUB_MF_Reply.Main">

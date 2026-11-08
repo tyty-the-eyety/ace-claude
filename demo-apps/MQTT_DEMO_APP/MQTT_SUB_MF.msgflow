@@ -6,7 +6,7 @@
     <colorGraphic16 xmi:type="utility:GIFFileGraphic" resourceName="platform:/plugin/MQTT_DEMO_APP/icons/full/obj16/MQTT_SUB_MF.gif"/>
     <colorGraphic32 xmi:type="utility:GIFFileGraphic" resourceName="platform:/plugin/MQTT_DEMO_APP/icons/full/obj30/MQTT_SUB_MF.gif"/>
     <composition>
-      <nodes xmi:type="com_ibm_connector_mqtt_ComIbmEventInput.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_1" location="80,140" connectorName="MQTT" clientId="ace-mqtt-sub" topicName="ace/mqtt/orders" hostName="localhost" port="1883" qos="0" useSSL="false" messageDomainProperty="JSON">
+      <nodes xmi:type="com_ibm_connector_mqtt_ComIbmEventInput.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_1" location="80,140" connectorName="MQTT" clientId="acemqttsub" topicName="ace/mqtt/orders" hostName="localhost" port="1883" qos="0" useSSL="false" messageDomainProperty="JSON">
         <translation xmi:type="utility:ConstantString" string="mqtt_subscribe"/>
       </nodes>
       <nodes xmi:type="ComIbmCompute.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_2" location="360,140" computeExpression="esql://routine/#MQTT_SUB_MF_Handle.Main" computeMode="destinationAndMessage">

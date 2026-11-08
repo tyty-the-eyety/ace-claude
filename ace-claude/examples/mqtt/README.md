@@ -17,17 +17,24 @@ objects at all**: topic, host, port and QoS live on the node.
 
 ```xml
 <nodes xmi:type="com_ibm_connector_mqtt_ComIbmOutput.msgnode:FCMComposite_1" ...
-       connectorName="MQTT" clientId="ace-mqtt-pub" topicName="ace/mqtt/orders"
+       connectorName="MQTT" clientId="acemqttpub" topicName="ace/mqtt/orders"
        hostName="localhost" port="1883" qos="0" useSSL="false"/>
 
 <nodes xmi:type="com_ibm_connector_mqtt_ComIbmEventInput.msgnode:FCMComposite_1" ...
-       connectorName="MQTT" clientId="ace-mqtt-sub" topicName="ace/mqtt/orders"
+       connectorName="MQTT" clientId="acemqttsub" topicName="ace/mqtt/orders"
        hostName="localhost" port="1883" qos="0" useSSL="false"
        messageDomainProperty="JSON"/>
 ```
 
 Mandatory (`lowerBound="1"`): `clientId`, `topicName`, `hostName`, `port`
 (default 1883), `qos`, `useSSL` (default false). `securityIdentity` is optional.
+
+**`clientId` must be alphanumeric to stay broker-portable.** Verified against two
+brokers: Mosquitto accepts any id, but IBM MQ's native MQTT broker (MQ Telemetry /
+MQXR) rejects a hyphenated id such as `ace-mqtt-pub` at connect time
+(`CONNACK 2 identifier rejected` → `BIP4311E ... Invalid client ID`), because MQXR
+maps the clientId onto an MQ object name and `-` is not a legal character there.
+`acemqttpub`/`acemqttsub` work on both.
 
 By comparison, MQ pub/sub has **no** topic property on any node — publishing needs
 a `QALIAS` with `TARGTYPE(TOPIC)` and subscribing needs an administrative
@@ -79,6 +86,20 @@ docker exec mosquitto mosquitto_pub -h localhost -t "ace/mqtt/orders" \
   -m '{"orderId":"MQTT-B1","amount":56.78}'
 ls /tmp/ace-mqtt/out/
 ```
+
+### Alternative: IBM MQ's own MQTT broker (MQ Telemetry / MQXR)
+
+These flows are also proven against MQ's native MQTT broker instead of Mosquitto —
+no extra container. It ships as the `ibmmq-xrservice` package (installs to
+`/opt/mqm/mqxr`). This is MQ *administration*, not ACE, so the full runbook lives
+outside the skill, but the minimum on a queue manager is: define + start
+`SYSTEM.MQXR.SERVICE` (from `/opt/mqm/mqxr/samples/installMQXRService_unix.mqsc`),
+`DEFINE CHANNEL(x) CHLTYPE(MQTT) PORT(1883) MCAUSER('<non-privileged-user>')`, and
+— the easily-missed part — `DEFINE QLOCAL(SYSTEM.MQTT.TRANSMIT.QUEUE) USAGE(XMITQ)`
++ `ALTER QMGR DEFXMITQ(SYSTEM.MQTT.TRANSMIT.QUEUE)`, without which *subscribe*
+fails with `2087 MQRC_UNKNOWN_REMOTE_Q_MGR`. See `/opt/mqm/mqxr/samples/SampleMQM.sh`
+for a complete reference. From ACE's side nothing changes except the alphanumeric
+`clientId` rule above.
 
 ## Note on the node names
 

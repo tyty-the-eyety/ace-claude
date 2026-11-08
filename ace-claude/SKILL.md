@@ -589,7 +589,7 @@ Nodes (connector family, both `connectorName="MQTT"`):
 
 ```xml
 <nodes xmi:type="com_ibm_connector_mqtt_ComIbmOutput.msgnode:FCMComposite_1" ...
-       connectorName="MQTT" clientId="ace-mqtt-pub" topicName="ace/mqtt/orders"
+       connectorName="MQTT" clientId="acemqttpub" topicName="ace/mqtt/orders"
        hostName="localhost" port="1883" qos="0" useSSL="false"/>
 ```
 
@@ -597,6 +597,12 @@ Mandatory: `clientId`, `topicName`, `hostName`, `port` (default 1883), `qos`,
 `useSSL` (default false). `securityIdentity` optional; the EventInput also takes
 `messageDomainProperty`. Subscriber metadata arrives at
 `LocalEnvironment.MQTT.Input` (`Topic`, `QualityOfService`, `Duplicate`, `Retained`).
+
+**Keep `clientId` alphanumeric.** Mosquitto accepts anything, but IBM MQ's own
+MQTT broker (MQ Telemetry / MQXR) maps the clientId onto an MQ object name, where
+`-` and other punctuation are illegal — a hyphenated id like `ace-mqtt-pub` is
+rejected at connect (`CONNACK 2 identifier rejected` / `BIP4311E Invalid client
+ID`). Use `acemqttpub` so the flow is portable across brokers.
 
 **No broker-side objects and no policy are required** — the direct opposite of MQ
 pub/sub, where no node has a topic property at all. `ComIbmMQTTPublishPolicyType`/

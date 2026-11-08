@@ -1,10 +1,22 @@
-# EDA node examples — Aggregation, Collector, Resequence (all runtime-proven, ACE 13.0.2.2 + MQ 9.4.0.5)
+# EDA node examples — Aggregation, Collector, Resequence (runtime-proven on ACE 13.0.2.2, 13.0.8.0 and 13.0.9.0)
 
 Copy-ready flows for the three MQ-backed event-driven-architecture node families.
 Read the matching `LEARNINGS.md` section ("EDA nodes") before mutating these —
 each file encodes at least one non-obvious convention that is NOT in the XSD or
 IBM docs, and getting them wrong produces deep Java/XPath errors, not clear
 config messages.
+
+> ℹ️ **Collector dynamic terminals: `terminalNodeID` is the BARE label.**
+> An earlier version of `MQ_COLLECTOR_MF.msgflow` used
+> `terminalNodeID="InTerminal.legA"` and failed to start on 13.0.8/13.0.9 with
+> `BIP2248E: terminal 'legA' cannot be found` → BIP9320E. That was briefly
+> mistaken for a product regression; it was a **latent authoring bug** — the
+> `InTerminal.` prefix belongs only on the *connection*'s implicit addressing, not
+> in the id, so the baked-in prefix produced `InTerminal.InTerminal.legA`.
+> 13.0.2.2 tolerated it; 13.0.8/13.0.9 correctly reject it. The example now uses
+> the bare form (`terminalNodeID="legA"`, `targetTerminalName="legA"`) and is
+> runtime-proven on 13.0.9.0 (standalone and managed node). All three EDA families
+> work on 13.0.2.2 / 13.0.8.0 / 13.0.9.0.
 
 ## Environment prerequisites (both mandatory, one-time)
 
@@ -47,16 +59,27 @@ MQInput(leg reply queue) ×2 → AggregateReply.in → BuildCombined (Compute) �
   with both legs' results.
 
 ## MQ_COLLECTOR_MF.msgflow
-`MQInput ×2 → Collector(dynamic terminals legA/legB, quantity 1 each) → Compute → MQOutput`.
-- Dynamic input terminals:
-  `<inTerminals terminalNodeID="InTerminal.legA" dynamic="true" label="legA"/>`,
-  connections target `InTerminal.legA`.
+`MQInput ×2 → Collector(dynamic terminals legA/legB, quantity 1 each) → Compute → MQOutput`,
+with `catch`/`failure`/`expire` → a throwing Compute.
+- Dynamic input terminals — **`terminalNodeID` is the BARE label, and the
+  connection target is bare too**:
+  `<inTerminals terminalNodeID="legA" dynamic="true" label="legA"/>` with
+  `<connections ... targetTerminalName="legA"/>`. Do NOT write
+  `terminalNodeID="InTerminal.legA"` — the `InTerminal.` prefix double-applies and
+  13.0.8/13.0.9 reject it (`BIP2248E`, flow won't start). See the note at the top.
 - Event handler table rows are **repeated elements named after the table**
-  (same convention as Route's `filterTable`):
-  `<eventHandlerPropertyTable terminal="legA" quantity="1" timeout="0"/>`.
+  (same convention as Route's `filterTable`), with empty correlation columns for a
+  simple count-based collection:
+  `<eventHandlerPropertyTable terminal="legA" quantity="1" correlationPath="" correlationPattern=""/>`.
   The nested row-element form from the XSD parses to an empty table → NPE per
   message.
+- **Set `collectionExpiry`** on the node (seconds, e.g. `60`) so a partial
+  collection that never completes doesn't wait forever — it fires `expire` instead.
 - Output tree is `InputRoot.Collection` (children: `CollectionName` + one
   folder per terminal label) — map it in a Compute before the output node.
 - Collector policy attaches via `configurableService="{proj}:policy"`.
-- Smoke test: put one message on each input queue → one combined message.
+- Error/timeout handling (`MQ_COLLECTOR_MF_ThrowError.esql`): `catch`/`failure`
+  carry an `InputExceptionList`; `expire` does not — detect the null and treat it
+  as the timeout case, then `THROW USER EXCEPTION` so nothing is silently dropped.
+- Smoke test (runtime-proven 13.0.9.0): put one message on each input queue → one
+  combined message `<Combined><FromA/><FromB/><Folders>legA,legB</Folders></Combined>`.
