@@ -7,7 +7,7 @@
     <colorGraphic32 xmi:type="utility:GIFFileGraphic" resourceName="platform:/plugin/FILE_IO_APP/icons/full/obj30/FILE_IO_MF.gif"/>
     <composition>
       <!-- FileInput: polls /in for *.txt files; archives to /in/archive after reading -->
-      <nodes xmi:type="ComIbmFileInput.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_1" location="80,160" inputDirectory="/tmp/ace-file-io/in" outputDirectory="/tmp/ace-file-io/in/archive" filePattern="*.txt">
+      <nodes xmi:type="ComIbmFileInput.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_1" location="80,160" inputDirectory="/tmp/ace-file-io/in" filenamePattern="*.txt" processedFileAction="moveToArchive">
         <translation xmi:type="utility:ConstantString" string="read_input_files"/>
       </nodes>
       <!-- TryCatch: wraps file processing; catch fires on any downstream exception -->

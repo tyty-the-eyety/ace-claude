@@ -32,6 +32,7 @@ ace-claude/            The skill itself — copy this into your Claude Code skil
 ├── NodeTypes.md       Extended node reference: XSD property lookup, broker schema computeExpression, full node table.
 ├── EsqlGuide.md       ESQL extended guide: BROKER SCHEMA placement, XML→JSON step-by-step, validity guardrails.
 ├── ReviewChecklist.md Pre-flight + post-creation checklist: project scaffold, node rules, ESQL correctness, simplicity.
+├── FlowCompare.md     Checklist for comparing two or more .msgflow files (behavioural vs cosmetic differences).
 ├── TestCases.md       Test authoring guide: taxonomy, naming, coverage strategy, per-node patterns, anti-patterns, CI.
 ├── Testing.md         Harness mechanics: NodeSpy/NodeStub API, gotchas, async pair, error decoder (runtime-proven).
 ├── ODBC.md JDBC.md    Step-by-step database enablement runbooks.
@@ -100,8 +101,9 @@ dev-server work dir, vault key, queue manager, DSN).
 >
 > `FILE_IO_APP` reads and writes under `/tmp/ace-file-io/`. Create the
 > directories before starting the server —
-> `mkdir -p /tmp/ace-file-io/{in/archive,out,error}` — ACE File nodes require
-> absolute paths and will not create the input directory themselves.
+> `mkdir -p /tmp/ace-file-io/{in,out,error}` — ACE File nodes require
+> absolute paths and will not create the input directory themselves. Only
+> `*.txt` files are picked up; processed files are archived to `in/mqsiarchive`.
 > `HTTP_PASSTHRU_APP` expects a backend on `http://localhost:8080`.
 
 ## Prerequisites for running the demo apps

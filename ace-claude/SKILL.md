@@ -1171,6 +1171,7 @@ wins at runtime.
 
    #### PASSTHRU (database nodes)
 
+   - Use native ESQL first (`SELECT`, `INSERT INTO`, `UPDATE`, `DELETE FROM`). Use `PASSTHRU` for what ESQL cannot express — DDL, vendor syntax such as Postgres `INSERT ... RETURNING`. Always pass values as `?` placeholders, never by concatenating strings.
    - Use host variables (`?`) for dynamic values so the database driver can reuse prepared statements:
      ```sql
      PASSTHRU('UPDATE PRICES SET price = ? WHERE company = ?',
@@ -1350,6 +1351,36 @@ wins at runtime.
    DECLARE systemEnv EXTERNAL CHARACTER 'DEV';
    ```
 
+   - Use `EXTERNAL` for deploy-time configuration — it is read-only at runtime.
+   - Declare it at module or schema scope only, never inside a FUNCTION/PROCEDURE.
+   - Each `EXTERNAL` maps to a flow user-defined property (UDP). Precedence: BAR override → value set on the flow (`eStructuralFeatures` in the `.msgflow`) → the `DECLARE` default.
+   - A UDP is flow-wide, subflows included: a subflow embedded twice gets the **same** value both times — you cannot give the two copies different values.
+
+   #### SHARED variables — per-flow in-memory cache
+
+   `DECLARE x SHARED <type>` keeps its value across messages and across all additional instances (threads) of the flow. Typical use: a lookup cache loaded once from a DB on the first message.
+   - Declare at **module or schema scope only**, never inside a FUNCTION/PROCEDURE.
+   - Every thread sees it — wrap the check-and-load (or any update) in `BEGIN ATOMIC ... END;`, otherwise two threads can both load it.
+   - Not persisted, not transactional: lost on restart/redeploy, and a rollback does not undo changes to it.
+   - Flow-scoped — not visible to other flows or servers. For anything wider use the embedded global cache.
+   - Never refreshes itself. If the source data changes you need a reload strategy (timestamp/TTL check, or redeploy).
+   - For a value that only lives within one message, use a plain `DECLARE` — not `SHARED`.
+
+   ```sql
+   DECLARE rates SHARED ROW;
+   ...
+   BEGIN ATOMIC
+     IF rates.loaded IS NULL THEN
+       SET rates.r[] = SELECT ... FROM Database.FXRATES AS F;
+       SET rates.loaded = TRUE;
+     END IF;
+   END;
+   ```
+
+   #### PROPAGATE + RETURN — avoid sending the message twice
+
+   `RETURN TRUE` at the end of `Main` propagates to `out` again. If you have already used `PROPAGATE` (to a terminal or a label), end that path with `RETURN FALSE` so the message is not sent twice. With branches, check every one: the common mistake is `PROPAGATE` in one branch while the template's `RETURN TRUE;` is still at the bottom.
+
    #### Datetime format — always use `HH` (24-hour), never `hh` (12-hour)
 
    When building datetime strings with `CAST(... AS CHARACTER FORMAT '...')`, always use `HH` for hours. `hh` is 12-hour clock and produces silently wrong values for any time after noon.
@@ -1366,6 +1397,8 @@ wins at runtime.
    ```
 
 # Task Completion Checklist
+
+To **compare two or more `.msgflow` files**, read **`FlowCompare.md`** first.
 
 Before responding, run through **`ReviewChecklist.md`** — it covers project scaffold, flow nodes, Compute/WSRequest/File/MQ/connector node rules, ESQL correctness (cross-domain assignment, JSON arrays, FIELDVALUE, RANDOM vs RAND, reserved words, datetime format, DECLARE placement), simplicity, and the final response requirements.
 

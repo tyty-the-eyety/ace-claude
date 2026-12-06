@@ -1,8 +1,10 @@
 -- NOTE ON PATHS: this flow reads from /tmp/ace-file-io/in and writes to
--- /tmp/ace-file-io/out (errors to .../error, archive to .../in/archive).
--- Create them before starting the server:
+-- /tmp/ace-file-io/out (errors to .../error). Only *.txt files are picked up
+-- (filenamePattern). Processed input files are moved to .../in/mqsiarchive
+-- (processedFileAction=moveToArchive; FileInput's archive subdirectory name is
+-- fixed by ACE). Create the directories before starting the server:
 --
---     mkdir -p /tmp/ace-file-io/{in/archive,out,error}
+--     mkdir -p /tmp/ace-file-io/{in,out,error}
 --
 -- ACE File nodes require ABSOLUTE directory paths — a relative path such as
 -- 'data/in' is rejected at startup with BIP3333E, so these cannot be made

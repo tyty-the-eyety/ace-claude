@@ -159,8 +159,29 @@ These **are** valid — do not replace or second-guess them:
 |---|---|
 | `FIELDVALUE(ref)` | Returns the scalar value of a tree node |
 | `LASTMOVE(ref)` | Returns `TRUE` if the previous MOVE succeeded |
-| `MOVE ref NEXTSIBLING NAME 'X'` | Advances to the next same-named sibling |
+| `MOVE ref NEXTSIBLING NAME 'X'` | Advances to the next same-named sibling (add `NAMESPACE ns` for namespace-qualified elements — see note below) |
 | `CREATE FIELD ... IDENTITY (JSON.Array)` | Creates a typed JSON array node |
 | `CREATE LASTCHILD ... IDENTITY (JSON.Object)` | Creates a JSON object node inside an array |
-| `TYPE JSON.Object` | Valid type qualifier for JSON node creation |
+| `TYPE Name` | Creates a named (object) element, e.g. `CREATE LASTCHILD OF parent TYPE Name NAME 'x'`. Prefer this over `TYPE JSON.Object` — same value, but the Toolkit warns on `JSON.Object` in some contexts |
 | `BROKER SCHEMA a.b.c` | Declares the ESQL file's schema package |
+
+**Namespace-qualified repeating elements:** `MOVE ref NEXTSIBLING NAME 'X'` matches only
+elements in *no* namespace. If the repeating element is namespace-qualified, use
+`MOVE ref NEXTSIBLING NAMESPACE ns NAME 'X'` (with `DECLARE ns NAMESPACE '...'`). Without
+the `NAMESPACE` clause the loop silently stops after the first element — no error.
+
+## CopyMessageHeaders() vs CopyEntireMessage()
+
+Pick one — never call both.
+- **CopyEntireMessage()** — small edits to the existing body.
+- **CopyMessageHeaders()** — when you build a new body or replace most of it. Cheaper: it skips a body you are about to overwrite.
+- The template loop `WHILE I < J` stops before the **last** child on purpose — it assumes that child is the body. If the input has no body, or has trailing children, adjust the loop.
+- After copying headers, remove any that don't fit the outbound transport (e.g. drop `HTTPInputHeader` going to MQ; don't forward the `MQMD` to HTTP).
+- A Compute node that doesn't change the message shouldn't copy anything. Merge consecutive Compute nodes with nothing between them — each one copies the tree again.
+
+## Environment.Variables — per-message scratchpad
+
+- One Environment tree per message; ACE itself never writes to it. Compute nodes do **not** copy it — every node works on the same tree. (LocalEnvironment, by contrast, is only passed on if `computeMode` includes it.)
+- Changes stay put when the message goes back through a TryCatch catch path or the next FlowOrder branch — they are **not** rolled back. That makes it the right place for a correlation ID, the original request, or a looked-up record the error handler needs.
+- Convention: write under `Environment.Variables.*`.
+- Use it to keep working data out of the payload, rather than adding fields to the body and stripping them later.

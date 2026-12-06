@@ -43,12 +43,17 @@ Two phases: **before you start** (catches mistakes before they propagate) and **
 - [ ] Route: label follows `route_<description>` pattern
 - [ ] Compute: label is descriptive snake_case verb (e.g. `map_to_canonical`) — never the generic `Compute`
 - [ ] Subflow Input label: `in`; Subflow Output label: `out`
+- [ ] Every node label is unique within the flow **across node types** (a Compute and a JavaCompute can't share a name) — two MQOutputs to the same queue need a suffix
+- [ ] Label-node `labelName`s are unique, including across copies of a subflow embedded more than once
+- [ ] No spaces, special characters or environment suffixes (`_DEV`, `_PROD`) in flow/app/library names — environment differences go in config or BAR overrides
+- [ ] Project, schema and file names kept short — an ESQL or map path over 256 characters on Windows means the compiled flow isn't produced and can't be deployed
 
 ### Compute node
 
 - [ ] `computeExpression` is set and points to the correct ESQL module (`esql://routine/#ModuleName.Main`)
 - [ ] `computeMode` is set **only** if the ESQL touches `OutputLocalEnvironment` or `OutputDestination` — omit it otherwise
 - [ ] If the ESQL sets `OutputLocalEnvironment.Destination.File.Name`, `computeMode="destinationAndMessage"`
+- [ ] The upstream Input node's `messageDomainProperty` matches what the ESQL reads: `InputRoot.XMLNSC.*` → `XMLNSC`, `InputRoot.JSON.Data` → `JSON`. Missing/mismatched = the tree is empty at runtime with no error (BLOB/no parser)
 
 ### HTTP Request (WSRequest) node
 
@@ -81,13 +86,19 @@ Two phases: **before you start** (catches mistakes before they propagate) and **
 - [ ] No cross-domain tree assignment: `SET OutputRoot.JSON.Data = InputRoot.XMLNSC.*` — this duplicates keys for repeated elements; build the output field by field
 - [ ] Every element that can repeat has been identified before writing code — no scalar write to a path that can have multiple siblings
 - [ ] JSON arrays: `CREATE FIELD OutputRoot.JSON.Data.items IDENTITY (JSON.Array)` before populating
-- [ ] JSON array items: `CREATE LASTCHILD OF OutputRoot.JSON.Data.items TYPE JSON.Object` before setting fields on it
+- [ ] JSON array items: `CREATE LASTCHILD OF OutputRoot.JSON.Data.items TYPE Name NAME 'Item'` before setting fields on it — prefer `TYPE Name` over `TYPE JSON.Object` (the Toolkit warns on `JSON.Object` in some contexts)
+- [ ] No `OutputRoot.Properties.MessageDomain` (or any `Properties.<X>` not in the real field list) — there is no MessageDomain field in `Properties`; the output domain is set only by the parser folder created under `OutputRoot` (Toolkit warns). Carry properties with `SET OutputRoot.Properties = InputRoot.Properties;`
+- [ ] Repeating-element loops over **namespace-qualified** elements use `MOVE ref NEXTSIBLING NAMESPACE ns NAME 'X'` — without `NAMESPACE` the loop stops after the first element
 - [ ] Scalar reads from XMLNSC tree use `FIELDVALUE()` — bare path navigation returns a reference, not a scalar value
 - [ ] Output JSON domain created with `CREATE LASTCHILD OF OutputRoot DOMAIN 'JSON' NAME 'JSON'` + `CREATE FIELD OutputRoot.JSON.Data` — not `SET OutputRoot.JSON.Data = NULL`
 - [ ] `CREATE OUTPUTROOT DOMAIN(...)` does not appear — this syntax does not exist in ACE ESQL
 - [ ] No call to `RANDOM()` — the built-in is `RAND()`
 - [ ] No ESQL variable or parameter named `out` or `in` (reserved words — cause compile errors or silent corruption)
 - [ ] Datetime format strings use `HH` (24-hour), never `hh` (12-hour)
+- [ ] Any module that `PROPAGATE`s ends that path with `RETURN FALSE` (no duplicate message to `out`)
+- [ ] Not both `CopyMessageHeaders()` and `CopyEntireMessage()` called in the same module
+- [ ] `SHARED` / `EXTERNAL` variables declared at module or schema scope; `SHARED` updates inside `BEGIN ATOMIC`
+- [ ] Database access uses native ESQL `SELECT`/`INSERT`/`UPDATE`/`DELETE` unless ESQL can't express it; any `PASSTHRU` uses `?` placeholders
 - [ ] `InputRoot.*[<]` used (current syntax), not `InputRoot.*[LAST]` (deprecated)
 - [ ] No `CARDINALITY` call inside a loop body — compute once into a variable before the loop
 - [ ] No index notation (`Item[i]`) inside a loop — use `REFERENCE + MOVE NEXTSIBLING` or `FOR...AS...[] DO`

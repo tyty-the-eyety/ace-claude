@@ -95,6 +95,8 @@ Two places, both required:
    ```
 2. ESQL `PASSTHRU ... TO Database.PGDB` (see `examples/odbc/DB_PG_ODBC_MF.esql`
    for the proven multi-row SELECT→JSON-array and INSERT+RETURNING patterns).
+   The example uses `PASSTHRU` because of Postgres `RETURNING` (not expressible in
+   native ESQL) — it is not a general recommendation; prefer native ESQL SQL statements.
 
 ## Step 6 — Start the server with ODBCINI set
 
