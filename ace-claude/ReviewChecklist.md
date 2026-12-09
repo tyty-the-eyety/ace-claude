@@ -61,6 +61,10 @@ Two phases: **before you start** (catches mistakes before they propagate) and **
 - [ ] `protocol="TLS"` (or `"HTTP"` if not TLS, but TLS is the default for external calls)
 - [ ] `messageDomainProperty=` present — **not** `responseDomainProperty=` (wrong attribute, silently ignored)
 
+### MQ Output node
+
+- [ ] If `replyToQ` is set, `request="true"` is set too — otherwise `replyToQ` is silently ignored (responder gets BIP2642E)
+
 ### MQ Input node
 
 - [ ] `messageDomainProperty=` used to set the parse domain — **not** `messageDomain=` (deprecated, silently ignored at runtime)

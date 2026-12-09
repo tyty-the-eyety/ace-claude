@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ecore:EPackage xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" xmlns:eflow="http://www.ibm.com/wbi/2005/eflow" xmlns:utility="http://www.ibm.com/wbi/2005/eflow_utility" xmlns:ComIbmMQInput.msgnode="ComIbmMQInput.msgnode" xmlns:ComIbmMQOutput.msgnode="ComIbmMQOutput.msgnode" xmlns:ComIbmCompute.msgnode="ComIbmCompute.msgnode" xmlns:ComIbmGroupScatter.msgnode="ComIbmGroupScatter.msgnode" xmlns:ComIbmGroupGather.msgnode="ComIbmGroupGather.msgnode" xmlns:ComIbmGroupComplete.msgnode="ComIbmGroupComplete.msgnode" nsURI="GROUP_MF.msgflow" nsPrefix="GROUP_MF.msgflow">
+  <eClassifiers xmi:type="eflow:FCMComposite" name="FCMComposite_1">
+    <eSuperTypes href="http://www.ibm.com/wbi/2005/eflow#//FCMBlock"/>
+    <translation xmi:type="utility:ConstantString" string="GROUP_MF"/>
+    <composition>
+      <nodes xmi:type="ComIbmMQInput.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_1" location="40,200" queueName="GROUP.IN" messageDomainProperty="XMLNSC">
+        <translation xmi:type="utility:ConstantString" string="GROUP.IN"/>
+      </nodes>
+      <nodes xmi:type="ComIbmGroupScatter.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_2" location="200,200" GroupName="OrderGroup" GroupTimeout="10">
+        <translation xmi:type="utility:ConstantString" string="scatter_order"/>
+      </nodes>
+      <nodes xmi:type="ComIbmCompute.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_3" location="380,200" computeExpression="esql://routine/#GROUP_MF_FanOut.Main">
+        <translation xmi:type="utility:ConstantString" string="fan_out_requests"/>
+      </nodes>
+      <nodes xmi:type="ComIbmMQOutput.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_4" location="580,120" queueName="GROUP.LEGA.REQUEST" request="true" replyToQ="GROUP.REPLY" newMsgId="true" AddRequestToGroup="true" GroupRequestFolderName="LegA">
+        <translation xmi:type="utility:ConstantString" string="GROUP.LEGA.REQUEST"/>
+      </nodes>
+      <nodes xmi:type="ComIbmMQOutput.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_5" location="580,280" queueName="GROUP.LEGB.REQUEST" request="true" replyToQ="GROUP.REPLY" newMsgId="true" AddRequestToGroup="true" GroupRequestFolderName="LegB">
+        <translation xmi:type="utility:ConstantString" string="GROUP.LEGB.REQUEST"/>
+      </nodes>
+      <nodes xmi:type="ComIbmMQInput.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_6" location="40,440" queueName="GROUP.REPLY" messageDomainProperty="XMLNSC">
+        <translation xmi:type="utility:ConstantString" string="GROUP.REPLY"/>
+      </nodes>
+      <nodes xmi:type="ComIbmGroupGather.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_7" location="200,440" GroupName="OrderGroup" UnknownMessageTimeout="10">
+        <translation xmi:type="utility:ConstantString" string="gather_replies"/>
+      </nodes>
+      <nodes xmi:type="ComIbmGroupComplete.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_8" location="40,600" GroupName="OrderGroup">
+        <translation xmi:type="utility:ConstantString" string="complete_order"/>
+      </nodes>
+      <nodes xmi:type="ComIbmCompute.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_9" location="240,600" computeExpression="esql://routine/#GROUP_MF_BuildCombined.Main">
+        <translation xmi:type="utility:ConstantString" string="build_combined"/>
+      </nodes>
+      <nodes xmi:type="ComIbmMQOutput.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_12" location="440,600" queueName="GROUP.OUT">
+        <translation xmi:type="utility:ConstantString" string="GROUP.OUT"/>
+      </nodes>
+      <nodes xmi:type="ComIbmCompute.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_10" location="240,700" computeExpression="esql://routine/#GROUP_MF_BuildTimeout.Main">
+        <translation xmi:type="utility:ConstantString" string="build_timeout_report"/>
+      </nodes>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_1" sourceNode="FCMComposite_1_1" sourceTerminalName="OutTerminal.out" targetNode="FCMComposite_1_2" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_2" sourceNode="FCMComposite_1_2" sourceTerminalName="OutTerminal.out" targetNode="FCMComposite_1_3" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_3" sourceNode="FCMComposite_1_3" sourceTerminalName="OutTerminal.out" targetNode="FCMComposite_1_4" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_4" sourceNode="FCMComposite_1_3" sourceTerminalName="OutTerminal.out1" targetNode="FCMComposite_1_5" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_5" sourceNode="FCMComposite_1_6" sourceTerminalName="OutTerminal.out" targetNode="FCMComposite_1_7" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_6" sourceNode="FCMComposite_1_8" sourceTerminalName="OutTerminal.out" targetNode="FCMComposite_1_9" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_7" sourceNode="FCMComposite_1_8" sourceTerminalName="OutTerminal.timeout" targetNode="FCMComposite_1_10" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_9" sourceNode="FCMComposite_1_9" sourceTerminalName="OutTerminal.out" targetNode="FCMComposite_1_12" targetTerminalName="InTerminal.in"/>
+      <nodes xmi:type="ComIbmCompute.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_13" location="240,800" computeExpression="esql://routine/#GROUP_MF_BuildLateReply.Main">
+        <translation xmi:type="utility:ConstantString" string="build_late_reply"/>
+      </nodes>
+      <nodes xmi:type="ComIbmMQOutput.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_14" location="440,750" queueName="GROUP.TIMEOUT">
+        <translation xmi:type="utility:ConstantString" string="GROUP.TIMEOUT"/>
+      </nodes>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_10" sourceNode="FCMComposite_1_8" sourceTerminalName="OutTerminal.unknown" targetNode="FCMComposite_1_13" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_11" sourceNode="FCMComposite_1_10" sourceTerminalName="OutTerminal.out" targetNode="FCMComposite_1_14" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_12" sourceNode="FCMComposite_1_13" sourceTerminalName="OutTerminal.out" targetNode="FCMComposite_1_14" targetTerminalName="InTerminal.in"/>
+    </composition>
+    <propertyOrganizer/>
+    <stickyBoard/>
+  </eClassifiers>
+</ecore:EPackage>

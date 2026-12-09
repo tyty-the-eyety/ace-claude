@@ -1,0 +1,10 @@
+CREATE COMPUTE MODULE GROUP_BACKEND_MF_Echo
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		SET OutputRoot = InputRoot;
+		SET OutputRoot.MQMD.MsgType = MQMT_REPLY;
+		SET OutputRoot.MQMD.CorrelId = InputRoot.MQMD.MsgId;
+		SET OutputRoot.XMLNSC.Msg.Result = 'Result' || InputRoot.XMLNSC.Msg.Leg;
+		RETURN TRUE;
+	END;
+END MODULE;

@@ -1,0 +1,84 @@
+CREATE COMPUTE MODULE GROUP_MF_FanOut
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		-- Leg A request
+		CALL CopyMessageHeaders();
+		SET OutputRoot.XMLNSC.Msg.OrderId = InputRoot.XMLNSC.Msg.OrderId;
+		SET OutputRoot.XMLNSC.Msg.Leg = 'A';
+		PROPAGATE TO TERMINAL 'out';
+
+		-- Leg B request
+		CALL CopyMessageHeaders();
+		SET OutputRoot.XMLNSC.Msg.OrderId = InputRoot.XMLNSC.Msg.OrderId;
+		SET OutputRoot.XMLNSC.Msg.Leg = 'B';
+		PROPAGATE TO TERMINAL 'out1';
+
+		RETURN FALSE;
+	END;
+
+	CREATE PROCEDURE CopyMessageHeaders() BEGIN
+		DECLARE I INTEGER 1;
+		DECLARE J INTEGER;
+		SET J = CARDINALITY(InputRoot.*[]);
+		WHILE I < J DO
+			SET OutputRoot.*[I] = InputRoot.*[I];
+			SET I = I + 1;
+		END WHILE;
+	END;
+END MODULE;
+
+CREATE COMPUTE MODULE GROUP_MF_BuildCombined
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		-- GroupComplete output: InputRoot.ComIbmGroupCompleteNode.Group.{GroupProperties, Replies.<folder>.Reply.Root}
+		DECLARE grp     REFERENCE TO InputRoot.ComIbmGroupCompleteNode.Group;
+		DECLARE replies REFERENCE TO grp.Replies;
+		DECLARE folder  REFERENCE TO replies.*[1];
+		DECLARE i INTEGER 1;
+
+		SET OutputRoot.XMLNSC.Combined.Status = grp.GroupProperties.GroupStatus;
+		SET OutputRoot.XMLNSC.Combined.OrderId = replies.LegA.Reply.Root.XMLNSC.Msg.OrderId;
+		WHILE LASTMOVE(folder) DO
+			SET OutputRoot.XMLNSC.Combined.Leg[i].Folder = FIELDNAME(folder);
+			SET OutputRoot.XMLNSC.Combined.Leg[i].Result = folder.Reply.Root.XMLNSC.Msg.Result;
+			SET i = i + 1;
+			MOVE folder NEXTSIBLING;
+		END WHILE;
+		RETURN TRUE;
+	END;
+END MODULE;
+
+CREATE COMPUTE MODULE GROUP_MF_BuildTimeout
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		-- Timed-out group: what did arrive is under Replies, what didn't is under OutstandingReplies
+		DECLARE grp     REFERENCE TO InputRoot.ComIbmGroupCompleteNode.Group;
+		DECLARE missing REFERENCE TO grp.OutstandingReplies.*[1];
+		DECLARE got     REFERENCE TO grp.Replies.*[1];
+		DECLARE i INTEGER 1;
+
+		SET OutputRoot.XMLNSC.GroupTimedOut.GroupId = grp.GroupProperties.GroupId;
+		WHILE LASTMOVE(got) DO
+			SET OutputRoot.XMLNSC.GroupTimedOut.Received[i] = FIELDNAME(got);
+			SET i = i + 1;
+			MOVE got NEXTSIBLING;
+		END WHILE;
+		SET i = 1;
+		WHILE LASTMOVE(missing) DO
+			SET OutputRoot.XMLNSC.GroupTimedOut.Missing[i] = FIELDNAME(missing);
+			SET i = i + 1;
+			MOVE missing NEXTSIBLING;
+		END WHILE;
+		RETURN TRUE;
+	END;
+END MODULE;
+
+CREATE COMPUTE MODULE GROUP_MF_BuildLateReply
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		-- A reply whose group had already gone, held for UnknownMessageTimeout then released here
+		SET OutputRoot.XMLNSC.LateReply.OrderId = InputRoot.ComIbmGroupCompleteNode.UnknownMessage.Reply.Root.XMLNSC.Msg.OrderId;
+		SET OutputRoot.XMLNSC.LateReply.Leg     = InputRoot.ComIbmGroupCompleteNode.UnknownMessage.Reply.Root.XMLNSC.Msg.Leg;
+		RETURN TRUE;
+	END;
+END MODULE;

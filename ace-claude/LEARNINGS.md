@@ -1228,3 +1228,21 @@ Two ways through it:
 So in a headless environment `ibmint package` can succeed while the companion
 `mqsicreatebar -cleanBuild` validation silently can't even start — check for
 `BIP0965E`, not just a missing success line.
+
+## Group nodes: GroupScatter / GroupGather / GroupComplete (runtime-proven 2026-12-09)
+
+Working example: `examples/group/` (read its README for the output trees).
+- The **request node joins the group**, not a separate node: set `AddRequestToGroup="true"`
+  + `GroupRequestFolderName` on MQOutput / HTTPAsyncRequest / RESTAsyncRequest /
+  SOAPAsyncRequest / CallableFlowAsyncInvoke, downstream of GroupScatter's `out`.
+- The group commits when GroupScatter's `out` propagation returns. All three nodes share one
+  `GroupName` in one flow, and GroupComplete has no input terminal.
+- MQ replies match on `CorrelId` = the request's `MsgId` (shows up as
+  `Properties.ReplyIdentifier`, `ReplyProtocol='MQ'`). GroupGather `out` can be left unwired.
+- State is held in memory, so no SYSTEM.BROKER queues or policy are needed (unlike Aggregation).
+- GroupComplete `out`/`timeout`/`unknown` trees are under `InputRoot.ComIbmGroupCompleteNode`
+  with **no wire format**. Map them in a Compute before an output node.
+- **MQOutput `replyToQ` is ignored unless `request="true"`.** Found while building this.
+  The older `examples/eda/MQ_AGGREGATION_MF` sets `replyToQ` without `request`. It's harmless
+  there because its backend writes to fixed queues, but the attribute does nothing.
+

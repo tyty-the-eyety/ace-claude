@@ -45,6 +45,7 @@ each has its own README with the gotchas). Prefer these:
 | `examples/jdbc/` | JavaCompute + JDBCProviders policy | `PG_JDBC_APP` |
 | `examples/odbc/` | ESQL over ODBC | `DB_PG_ODBC_APP` |
 | `examples/eda/` | Aggregation / Collector / Resequence | `MQ_*_APP` |
+| `examples/group/` | GroupScatter / GroupGather / GroupComplete (in-memory scatter-gather) | `GROUP_APP` |
 | `examples/dfdl/` | DFDL parse + serialize | `DFDL_DEMO_APP` |
 | `examples/policy/` | Policy projects and attachment | `POLICY_DEMO_APP` |
 | `examples/unittest/` | Worked test classes — `NodeSpy`, `NodeStub`, async pairs. **Rules live in `Testing.md`** | `HTTP_JSON_APP_Test`, `REST_DEMO_TEST_APP` |
