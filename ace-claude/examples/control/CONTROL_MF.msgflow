@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ecore:EPackage xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" xmlns:eflow="http://www.ibm.com/wbi/2005/eflow" xmlns:utility="http://www.ibm.com/wbi/2005/eflow_utility" xmlns:ComIbmCompute.msgnode="ComIbmCompute.msgnode" xmlns:ComIbmResetContentDescriptor.msgnode="ComIbmResetContentDescriptor.msgnode" xmlns:ComIbmTerminate.msgnode="ComIbmTerminate.msgnode" xmlns:ComIbmThrow.msgnode="ComIbmThrow.msgnode" xmlns:ComIbmTryCatch.msgnode="ComIbmTryCatch.msgnode" xmlns:ComIbmValidate.msgnode="ComIbmValidate.msgnode" xmlns:ComIbmWSInput.msgnode="ComIbmWSInput.msgnode" xmlns:ComIbmWSReply.msgnode="ComIbmWSReply.msgnode" nsURI="CONTROL_MF.msgflow" nsPrefix="CONTROL_MF.msgflow">
+  <eClassifiers xmi:type="eflow:FCMComposite" name="FCMComposite_1">
+    <eSuperTypes href="http://www.ibm.com/wbi/2005/eflow#//FCMBlock"/>
+    <translation xmi:type="utility:ConstantString" string="CONTROL_MF"/>
+    <composition>
+      <nodes xmi:type="ComIbmWSInput.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_1" location="60,60" URLSpecifier="/control/throw" messageDomainProperty="JSON">
+        <translation xmi:type="utility:ConstantString" string="/control/throw"/>
+      </nodes>
+      <nodes xmi:type="ComIbmTryCatch.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_2" location="240,60" >
+        <translation xmi:type="utility:ConstantString" string="try_reject"/>
+      </nodes>
+      <nodes xmi:type="ComIbmThrow.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_3" location="420,60" messageNumber="3001" messageText="Order rejected by policy">
+        <translation xmi:type="utility:ConstantString" string="throw_reject"/>
+      </nodes>
+      <nodes xmi:type="ComIbmCompute.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_4" location="600,60" computeExpression="esql://routine/#CONTROL_MF_ReportException.Main" computeMode="destinationAndMessage">
+        <translation xmi:type="utility:ConstantString" string="report_exception"/>
+      </nodes>
+      <nodes xmi:type="ComIbmWSReply.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_5" location="780,60" >
+        <translation xmi:type="utility:ConstantString" string="reply"/>
+      </nodes>
+      <nodes xmi:type="ComIbmWSInput.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_6" location="60,180" URLSpecifier="/control/throw-raw" messageDomainProperty="JSON">
+        <translation xmi:type="utility:ConstantString" string="/control/throw-raw"/>
+      </nodes>
+      <nodes xmi:type="ComIbmThrow.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_7" location="240,180" messageNumber="3002" messageText="Nobody catches this">
+        <translation xmi:type="utility:ConstantString" string="throw_unhandled"/>
+      </nodes>
+      <nodes xmi:type="ComIbmWSInput.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_8" location="420,180" URLSpecifier="/control/terminate-commit" messageDomainProperty="JSON">
+        <translation xmi:type="utility:ConstantString" string="/control/terminate-commit"/>
+      </nodes>
+      <nodes xmi:type="ComIbmTerminate.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_9" location="600,180" terminateMode="commit">
+        <translation xmi:type="utility:ConstantString" string="terminate_commit"/>
+      </nodes>
+      <nodes xmi:type="ComIbmWSInput.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_10" location="780,180" URLSpecifier="/control/terminate-rollback" messageDomainProperty="JSON">
+        <translation xmi:type="utility:ConstantString" string="/control/terminate-rollback"/>
+      </nodes>
+      <nodes xmi:type="ComIbmTerminate.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_11" location="60,300" terminateMode="rollback" statusCode="503" reason="Backend unavailable">
+        <translation xmi:type="utility:ConstantString" string="terminate_rollback"/>
+      </nodes>
+      <nodes xmi:type="ComIbmWSInput.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_12" location="240,300" URLSpecifier="/control/rcd" messageDomainProperty="BLOB">
+        <translation xmi:type="utility:ConstantString" string="/control/rcd"/>
+      </nodes>
+      <nodes xmi:type="ComIbmResetContentDescriptor.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_13" location="420,300" messageDomain="JSON" resetMessageDomain="true" validateTiming="immediate">
+        <translation xmi:type="utility:ConstantString" string="reparse_as_json"/>
+      </nodes>
+      <nodes xmi:type="ComIbmCompute.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_14" location="600,300" computeExpression="esql://routine/#CONTROL_MF_RcdEcho.Main">
+        <translation xmi:type="utility:ConstantString" string="rcd_echo"/>
+      </nodes>
+      <nodes xmi:type="ComIbmCompute.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_16" location="780,300" computeExpression="esql://routine/#CONTROL_MF_RcdFailed.Main" computeMode="destinationAndMessage">
+        <translation xmi:type="utility:ConstantString" string="rcd_failed"/>
+      </nodes>
+      <nodes xmi:type="ComIbmWSInput.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_17" location="60,420" URLSpecifier="/control/validate" messageDomainProperty="BLOB">
+        <translation xmi:type="utility:ConstantString" string="/control/validate"/>
+      </nodes>
+      <nodes xmi:type="ComIbmCompute.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_18" location="240,420" computeExpression="esql://routine/#CONTROL_MF_ParseByContentType.Main">
+        <translation xmi:type="utility:ConstantString" string="parse_by_content_type"/>
+      </nodes>
+      <nodes xmi:type="ComIbmValidate.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_19" location="420,420" domain="JSON" checkDomain="true">
+        <translation xmi:type="utility:ConstantString" string="validate_is_json"/>
+      </nodes>
+      <nodes xmi:type="ComIbmCompute.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_20" location="600,420" computeExpression="esql://routine/#CONTROL_MF_SayJson.Main">
+        <translation xmi:type="utility:ConstantString" string="say_json"/>
+      </nodes>
+      <nodes xmi:type="ComIbmCompute.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_21" location="780,420" computeExpression="esql://routine/#CONTROL_MF_SayNotJson.Main" computeMode="destinationAndMessage">
+        <translation xmi:type="utility:ConstantString" string="say_not_json"/>
+      </nodes>
+      <nodes xmi:type="ComIbmWSInput.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_22" location="60,540" URLSpecifier="/control/validate-unwired" messageDomainProperty="JSON">
+        <translation xmi:type="utility:ConstantString" string="/control/validate-unwired"/>
+      </nodes>
+      <nodes xmi:type="ComIbmValidate.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_23" location="240,540" domain="XMLNSC" checkDomain="true">
+        <translation xmi:type="utility:ConstantString" string="validate_is_xml_unwired"/>
+      </nodes>
+      <nodes xmi:type="ComIbmCompute.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_24" location="420,540" computeExpression="esql://routine/#CONTROL_MF_SayJson.Main">
+        <translation xmi:type="utility:ConstantString" string="say_xml"/>
+      </nodes>
+      <nodes xmi:type="ComIbmWSInput.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_25" location="600,540" URLSpecifier="/control/terminate-in-try" messageDomainProperty="JSON">
+        <translation xmi:type="utility:ConstantString" string="/control/terminate-in-try"/>
+      </nodes>
+      <nodes xmi:type="ComIbmTryCatch.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_26" location="780,540" >
+        <translation xmi:type="utility:ConstantString" string="try_terminate"/>
+      </nodes>
+      <nodes xmi:type="ComIbmTerminate.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_27" location="60,660" terminateMode="rollback" statusCode="503">
+        <translation xmi:type="utility:ConstantString" string="terminate_rollback_in_try"/>
+      </nodes>
+      <nodes xmi:type="ComIbmCompute.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_28" location="240,660" computeExpression="esql://routine/#CONTROL_MF_ReportException.Main" computeMode="destinationAndMessage">
+        <translation xmi:type="utility:ConstantString" string="report_exception_2"/>
+      </nodes>
+      <nodes xmi:type="ComIbmWSInput.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_29" location="420,660" URLSpecifier="/control/rcd-deferred" messageDomainProperty="BLOB">
+        <translation xmi:type="utility:ConstantString" string="/control/rcd-deferred"/>
+      </nodes>
+      <nodes xmi:type="ComIbmResetContentDescriptor.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_30" location="600,660" messageDomain="JSON" resetMessageDomain="true">
+        <translation xmi:type="utility:ConstantString" string="reparse_as_json_on_demand"/>
+      </nodes>
+      <nodes xmi:type="ComIbmCompute.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_31" location="780,660" computeExpression="esql://routine/#CONTROL_MF_RcdEcho.Main">
+        <translation xmi:type="utility:ConstantString" string="rcd_echo_2"/>
+      </nodes>
+      <nodes xmi:type="ComIbmCompute.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_32" location="60,780" computeExpression="esql://routine/#CONTROL_MF_RcdFailed.Main" computeMode="destinationAndMessage">
+        <translation xmi:type="utility:ConstantString" string="rcd_failed_2"/>
+      </nodes>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_1" sourceNode="FCMComposite_1_29" sourceTerminalName="OutTerminal.out" targetNode="FCMComposite_1_30" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_2" sourceNode="FCMComposite_1_30" sourceTerminalName="OutTerminal.out" targetNode="FCMComposite_1_31" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_3" sourceNode="FCMComposite_1_30" sourceTerminalName="OutTerminal.failure" targetNode="FCMComposite_1_32" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_4" sourceNode="FCMComposite_1_31" sourceTerminalName="OutTerminal.out" targetNode="FCMComposite_1_5" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_5" sourceNode="FCMComposite_1_32" sourceTerminalName="OutTerminal.out" targetNode="FCMComposite_1_5" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_6" sourceNode="FCMComposite_1_25" sourceTerminalName="OutTerminal.out" targetNode="FCMComposite_1_26" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_7" sourceNode="FCMComposite_1_26" sourceTerminalName="OutTerminal.try" targetNode="FCMComposite_1_27" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_8" sourceNode="FCMComposite_1_26" sourceTerminalName="OutTerminal.catch" targetNode="FCMComposite_1_28" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_9" sourceNode="FCMComposite_1_28" sourceTerminalName="OutTerminal.out" targetNode="FCMComposite_1_5" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_10" sourceNode="FCMComposite_1_1" sourceTerminalName="OutTerminal.out" targetNode="FCMComposite_1_2" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_11" sourceNode="FCMComposite_1_2" sourceTerminalName="OutTerminal.try" targetNode="FCMComposite_1_3" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_12" sourceNode="FCMComposite_1_2" sourceTerminalName="OutTerminal.catch" targetNode="FCMComposite_1_4" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_13" sourceNode="FCMComposite_1_4" sourceTerminalName="OutTerminal.out" targetNode="FCMComposite_1_5" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_14" sourceNode="FCMComposite_1_6" sourceTerminalName="OutTerminal.out" targetNode="FCMComposite_1_7" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_15" sourceNode="FCMComposite_1_8" sourceTerminalName="OutTerminal.out" targetNode="FCMComposite_1_9" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_16" sourceNode="FCMComposite_1_10" sourceTerminalName="OutTerminal.out" targetNode="FCMComposite_1_11" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_17" sourceNode="FCMComposite_1_12" sourceTerminalName="OutTerminal.out" targetNode="FCMComposite_1_13" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_18" sourceNode="FCMComposite_1_13" sourceTerminalName="OutTerminal.out" targetNode="FCMComposite_1_14" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_19" sourceNode="FCMComposite_1_13" sourceTerminalName="OutTerminal.failure" targetNode="FCMComposite_1_16" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_20" sourceNode="FCMComposite_1_14" sourceTerminalName="OutTerminal.out" targetNode="FCMComposite_1_5" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_21" sourceNode="FCMComposite_1_16" sourceTerminalName="OutTerminal.out" targetNode="FCMComposite_1_5" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_22" sourceNode="FCMComposite_1_17" sourceTerminalName="OutTerminal.out" targetNode="FCMComposite_1_18" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_23" sourceNode="FCMComposite_1_18" sourceTerminalName="OutTerminal.out" targetNode="FCMComposite_1_19" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_24" sourceNode="FCMComposite_1_19" sourceTerminalName="OutTerminal.match" targetNode="FCMComposite_1_20" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_25" sourceNode="FCMComposite_1_19" sourceTerminalName="OutTerminal.failure" targetNode="FCMComposite_1_21" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_26" sourceNode="FCMComposite_1_20" sourceTerminalName="OutTerminal.out" targetNode="FCMComposite_1_5" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_27" sourceNode="FCMComposite_1_21" sourceTerminalName="OutTerminal.out" targetNode="FCMComposite_1_5" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_28" sourceNode="FCMComposite_1_22" sourceTerminalName="OutTerminal.out" targetNode="FCMComposite_1_23" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_29" sourceNode="FCMComposite_1_23" sourceTerminalName="OutTerminal.match" targetNode="FCMComposite_1_24" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_30" sourceNode="FCMComposite_1_24" sourceTerminalName="OutTerminal.out" targetNode="FCMComposite_1_5" targetTerminalName="InTerminal.in"/>
+    </composition>
+    <propertyOrganizer/>
+    <stickyBoard/>
+  </eClassifiers>
+</ecore:EPackage>

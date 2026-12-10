@@ -89,6 +89,7 @@ dev-server work dir, vault key, queue manager, DSN).
 | MQTT publish/subscribe against Mosquitto | `MQTT_DEMO_APP` | `examples/mqtt/` |
 | Timer nodes: Scheduler (interval + cron), TimeoutNotification (automatic + controlled), TimeoutControl set/cancel, Timer policy | `TIMER_DEMO_APP` + `TIMER_DEMO_POLICIES` | `Timer.md`, `examples/timer/` |
 | Routing nodes: Route, Filter, RouteToLabel + Label, FlowOrder | `ROUTING_DEMO_APP` | `examples/routing/` |
+| Flow control: Throw, Terminate, Validate, ResetContentDescriptor | `CONTROL_NODES_APP` | `examples/control/` |
 | Group nodes: GroupScatter, GroupGather, GroupComplete | `GROUP_APP` | `examples/group/` |
 | REST request nodes: RESTRequest (spec-driven, query parameters) and the async request/response pair, vs the Swagger Petstore | `REST_DEMO_APP` | `REST.md`, `examples/rest/` |
 | Slack connector: list private channels, send message | `SLACK_DEMO_APP` + `SLACK_DEMO_POLICIES` | `Slack.md`, `examples/slack/` |

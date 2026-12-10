@@ -1246,3 +1246,17 @@ Working example: `examples/group/` (read its README for the output trees).
   The older `examples/eda/MQ_AGGREGATION_MF` sets `replyToQ` without `request`. It's harmless
   there because its backend writes to fixed queues, but the attribute does nothing.
 
+## Flow-control nodes: Throw, Terminate, Validate, ResetContentDescriptor (runtime-proven 2026-12-09)
+
+Working example: `examples/control/`.
+- **Throw:** `messageText` lands in `UserException.Insert[1].Text`. `Text` is the BIP catalog text
+  for `messageNumber` (3001 = "User exception thrown by throw node"). An error handler that reports
+  `Text` loses your message.
+- **Terminate** (new since 13.0.2): commit → HTTP 204 / MQ message consumed. Rollback → HTTP `statusCode`
+  with ACE's HTML error page / MQ backout. **A Terminate rollback inside TryCatch is not caught.**
+  It's a deliberate end, not an exception. `reason` doesn't appear in the response or the console log.
+- **ResetContentDescriptor:** set `reset<X>="true"` for each value you change. Broken input only reaches
+  the `failure` terminal with `validateTiming="immediate"`. With the default, the parse error turns up
+  later in whichever node first reads the body.
+- **Validate:** terminals are `match`/`failure`. An unwired `failure` throws BIP4162E.
+

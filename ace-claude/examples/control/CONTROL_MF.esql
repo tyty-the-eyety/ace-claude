@@ -1,0 +1,80 @@
+CREATE COMPUTE MODULE CONTROL_MF_ReportException
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		-- Walk to the deepest exception: that is the original one (here the Throw node's UserException)
+		DECLARE ex   REFERENCE TO InputExceptionList.*[1];
+		DECLARE orig REFERENCE TO InputExceptionList.*[1];
+		WHILE LASTMOVE(ex) DO
+			IF ex.Number IS NOT NULL THEN
+				MOVE orig TO ex;
+			END IF;
+			MOVE ex LASTCHILD;
+		END WHILE;
+		SET OutputLocalEnvironment.Destination.HTTP.ReplyStatusCode = 422;
+		SET OutputRoot.JSON.Data.error.type   = FIELDNAME(orig);
+		SET OutputRoot.JSON.Data.error.number = orig.Number;
+		SET OutputRoot.JSON.Data.error.text   = orig.Text;
+		-- The Throw node's messageText is NOT Text: it arrives as an Insert
+		DECLARE ins REFERENCE TO orig.Insert[1];
+		DECLARE i INTEGER 1;
+		CREATE FIELD OutputRoot.JSON.Data.error.inserts IDENTITY (JSON.Array)inserts;
+		WHILE LASTMOVE(ins) DO
+			SET OutputRoot.JSON.Data.error.inserts.Item[i] = ins.Text;
+			SET i = i + 1;
+			MOVE ins NEXTSIBLING REPEAT NAME;
+		END WHILE;
+		RETURN TRUE;
+	END;
+END MODULE;
+
+CREATE COMPUTE MODULE CONTROL_MF_RcdEcho
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		-- Body arrived as BLOB; ResetContentDescriptor re-parsed it as JSON
+		SET OutputRoot.JSON.Data.domainAfterReset = FIELDNAME(InputBody);
+		SET OutputRoot.JSON.Data.name = InputRoot.JSON.Data.name;
+		RETURN TRUE;
+	END;
+END MODULE;
+
+CREATE COMPUTE MODULE CONTROL_MF_RcdFailed
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		SET OutputLocalEnvironment.Destination.HTTP.ReplyStatusCode = 400;
+		SET OutputRoot.JSON.Data.error = 'Body is not valid JSON';
+		RETURN TRUE;
+	END;
+END MODULE;
+
+CREATE COMPUTE MODULE CONTROL_MF_ParseByContentType
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		-- Parse the BLOB as JSON or XMLNSC depending on the request Content-Type
+		SET OutputRoot.Properties = InputRoot.Properties;
+		IF CONTAINS(InputRoot.HTTPInputHeader."Content-Type", 'json') THEN
+			CREATE LASTCHILD OF OutputRoot DOMAIN('JSON') PARSE(InputRoot.BLOB.BLOB CCSID 1208);
+		ELSE
+			CREATE LASTCHILD OF OutputRoot DOMAIN('XMLNSC') PARSE(InputRoot.BLOB.BLOB CCSID 1208);
+		END IF;
+		RETURN TRUE;
+	END;
+END MODULE;
+
+CREATE COMPUTE MODULE CONTROL_MF_SayJson
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		SET OutputRoot.JSON.Data.validate = 'match';
+		SET OutputRoot.JSON.Data.domain = FIELDNAME(InputBody);
+		RETURN TRUE;
+	END;
+END MODULE;
+
+CREATE COMPUTE MODULE CONTROL_MF_SayNotJson
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		SET OutputLocalEnvironment.Destination.HTTP.ReplyStatusCode = 415;
+		SET OutputRoot.JSON.Data.validate = 'failure';
+		SET OutputRoot.JSON.Data.domain = FIELDNAME(InputBody);
+		RETURN TRUE;
+	END;
+END MODULE;
