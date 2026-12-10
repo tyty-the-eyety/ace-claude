@@ -6,6 +6,10 @@ Concrete values are this environment's (dev server work dir
 on LXC `db.example.com`, db `mydb`, db user `dbuser`); substitute your own.
 Worked example app: `examples/odbc/` (and workspace proof `DB_PG_ODBC_APP`).
 
+> **About `devVaultKey123`:** it is a throwaway key for a local *test* vault — only for creating a test
+> work dir / IntegrationServer to try message flows. Never reuse it for a vault that holds real
+> credentials or for any shared, staging or production server; pick your own key there.
+
 ODBC is the **only** database path available from ESQL Compute nodes (JDBC is
 Java/built-in-DB-nodes only — see `DB_ENRICH_APP/odbc-vs-jdbc.md`).
 

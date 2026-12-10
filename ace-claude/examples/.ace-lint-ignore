@@ -1,0 +1,10 @@
+# Negative examples: these nodes are wrong ON PURPOSE, to prove the failure mode in the README.
+# RULE-ID      path-glob                                   node label
+F-RCD          */control/CONTROL_MF.msgflow                reparse_as_json_on_demand
+F-FILEEXISTS   */filescan/FILE_SCAN_MF.msgflow             exists_never
+F-LOG          */logging/LOG_MF.msgflow                    log4j_path_text
+F-LOG          */logging/LOG_MF.msgflow                    log4j_static_text
+F-LOG          */logging/LOG_MF.msgflow                    log_node_warning
+# Snippet files: the ESQL module they reference is deliberately not shipped
+C-MODULE       */examples/http_nodes.msgflow
+C-MODULE       */examples/subflow_terminals.subflow

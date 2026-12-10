@@ -64,6 +64,10 @@ on a running server (irrelevant when deploying to a stopped work dir).
 
 ## Step 3 — Vault credential (type jdbc, name = securityIdentity)
 
+> **About `devVaultKey123`:** it is a throwaway key for a local *test* vault — only for creating a test
+> work dir / IntegrationServer to try message flows. Never reuse it for a vault that holds real
+> credentials or for any shared, staging or production server; pick your own key there.
+
 ```bash
 mqsicredentials --work-dir /path/to/dev-server \
   --create --vault-key devVaultKey123 \

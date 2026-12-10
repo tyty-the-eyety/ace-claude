@@ -86,7 +86,7 @@ failure report. Do not keep editing blindly.
 - BAR output dir:         `/path/to/workspace/bars`
 - Dev server name:        `dev`
 - Dev server work dir:    `/path/to/dev-server`  — keep it OUTSIDE the source workspace: `ibmint package --input-path` scans every directory under the input path, and a deployed policy project in `run/` (identified by its `policy.descriptor`) collides with its own source project (`duplicate entry` → BIP8081E)
-- Dev server vault key:   `--vault-key <VAULT_KEY>`  (example: `devVaultKey123`) — if the work dir contains a vault, the server will NOT start without this flag
+- Dev server vault key:   `--vault-key <VAULT_KEY>`  (example: `devVaultKey123` — a throwaway key for a local test vault/IntegrationServer only, never for real credentials) — if the work dir contains a vault, the server will NOT start without this flag
 - ODBC (DB flows):        `export ODBCINI=/path/to/dev-server/odbc.ini` before starting the server — DSN `<DSN>` → your database (vault credential of the same name); see `ODBC.md`
 - Local MQ:               queue manager `<QUEUE_MANAGER>` (example: `TEST_QM`; MQ at `/opt/mqm`, not on PATH; manual start: `sg mqm -c "/opt/mqm/bin/strmqm <QUEUE_MANAGER>"`)
 - (optional) admin host:  `https://localhost:7600`  — admin REST API is **HTTPS** (`curl -sk`)
