@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ecore:EPackage xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" xmlns:eflow="http://www.ibm.com/wbi/2005/eflow" xmlns:utility="http://www.ibm.com/wbi/2005/eflow_utility" xmlns:ComIbmCompute.msgnode="ComIbmCompute.msgnode" xmlns:ComIbmFileExists.msgnode="ComIbmFileExists.msgnode" xmlns:ComIbmFileIterator.msgnode="ComIbmFileIterator.msgnode" xmlns:ComIbmFileRead.msgnode="ComIbmFileRead.msgnode" xmlns:ComIbmMQOutput.msgnode="ComIbmMQOutput.msgnode" nsURI="FILE_SCAN_MF.msgflow" nsPrefix="FILE_SCAN_MF.msgflow">
+  <eClassifiers xmi:type="eflow:FCMComposite" name="FCMComposite_1">
+    <eSuperTypes href="http://www.ibm.com/wbi/2005/eflow#//FCMBlock"/>
+    <translation xmi:type="utility:ConstantString" string="FILE_SCAN_MF"/>
+    <composition>
+      <nodes xmi:type="ComIbmFileExists.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_1" location="60,60" inputDirectory="/tmp/fx/batch" filenamePattern="*.csv" listMode="true" deleteFileAction="never" waitInterval="3">
+        <translation xmi:type="utility:ConstantString" string="exists_batch"/>
+      </nodes>
+      <nodes xmi:type="ComIbmFileIterator.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_2" location="240,60" >
+        <translation xmi:type="utility:ConstantString" string="iterate"/>
+      </nodes>
+      <nodes xmi:type="ComIbmFileRead.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_3" location="420,60" fileDispositionAction="delete" messageDomainProperty="BLOB">
+        <translation xmi:type="utility:ConstantString" string="read_and_delete"/>
+      </nodes>
+      <nodes xmi:type="ComIbmCompute.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_4" location="600,60" computeExpression="esql://routine/#FILE_SCAN_MF_PerFile.Main">
+        <translation xmi:type="utility:ConstantString" string="per_file"/>
+      </nodes>
+      <nodes xmi:type="ComIbmMQOutput.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_5" location="780,60" queueName="FILE.SCAN.OUT">
+        <translation xmi:type="utility:ConstantString" string="FILE.SCAN.OUT"/>
+      </nodes>
+      <nodes xmi:type="ComIbmCompute.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_6" location="60,180" computeExpression="esql://routine/#FILE_SCAN_MF_BatchDone.Main">
+        <translation xmi:type="utility:ConstantString" string="batch_done"/>
+      </nodes>
+      <nodes xmi:type="ComIbmFileExists.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_7" location="240,180" inputDirectory="/tmp/fx/each" filenamePattern="*.csv" waitInterval="3">
+        <translation xmi:type="utility:ConstantString" string="exists_each"/>
+      </nodes>
+      <nodes xmi:type="ComIbmCompute.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_8" location="420,180" computeExpression="esql://routine/#FILE_SCAN_MF_Announce.Main">
+        <translation xmi:type="utility:ConstantString" string="announce"/>
+      </nodes>
+      <nodes xmi:type="ComIbmFileExists.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_9" location="600,180" inputDirectory="/tmp/fx/never" filenamePattern="*.csv" listMode="true" deleteFileAction="never" waitInterval="3">
+        <translation xmi:type="utility:ConstantString" string="exists_never"/>
+      </nodes>
+      <nodes xmi:type="ComIbmCompute.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_10" location="780,180" computeExpression="esql://routine/#FILE_SCAN_MF_BatchDone.Main">
+        <translation xmi:type="utility:ConstantString" string="announce_never"/>
+      </nodes>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_1" sourceNode="FCMComposite_1_1" sourceTerminalName="OutTerminal.out" targetNode="FCMComposite_1_2" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_2" sourceNode="FCMComposite_1_2" sourceTerminalName="OutTerminal.out" targetNode="FCMComposite_1_3" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_3" sourceNode="FCMComposite_1_3" sourceTerminalName="OutTerminal.out" targetNode="FCMComposite_1_4" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_4" sourceNode="FCMComposite_1_4" sourceTerminalName="OutTerminal.out" targetNode="FCMComposite_1_5" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_5" sourceNode="FCMComposite_1_2" sourceTerminalName="OutTerminal.EOD" targetNode="FCMComposite_1_6" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_6" sourceNode="FCMComposite_1_6" sourceTerminalName="OutTerminal.out" targetNode="FCMComposite_1_5" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_7" sourceNode="FCMComposite_1_7" sourceTerminalName="OutTerminal.out" targetNode="FCMComposite_1_8" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_8" sourceNode="FCMComposite_1_8" sourceTerminalName="OutTerminal.out" targetNode="FCMComposite_1_5" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_9" sourceNode="FCMComposite_1_9" sourceTerminalName="OutTerminal.out" targetNode="FCMComposite_1_10" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_10" sourceNode="FCMComposite_1_10" sourceTerminalName="OutTerminal.out" targetNode="FCMComposite_1_5" targetTerminalName="InTerminal.in"/>
+    </composition>
+    <propertyOrganizer/>
+    <stickyBoard/>
+  </eClassifiers>
+</ecore:EPackage>

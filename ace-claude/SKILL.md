@@ -41,11 +41,15 @@ each has its own README with the gotchas). Prefer these:
 | `examples/routing/` | Route / Filter / RouteToLabel+Label / FlowOrder | `ROUTING_DEMO_APP` |
 | `examples/slack/` | Slack connector — private channels + send message | `SLACK_DEMO_APP` |
 | `examples/rest/` | REST Request + Async pair, spec-driven (Swagger Petstore) | `REST_DEMO_APP` |
+| `examples/dbfamily/` | Database (ESQL DATABASE module), DatabaseInput (event table), DatabaseRoute | `DB_NODES_APP` |
 | `examples/dbnode/` | DatabaseRetrieve node grid encoding | `DB_NODE_APP` |
 | `examples/jdbc/` | JavaCompute + JDBCProviders policy | `PG_JDBC_APP` |
 | `examples/odbc/` | ESQL over ODBC | `DB_PG_ODBC_APP` |
 | `examples/eda/` | Aggregation / Collector / Resequence | `MQ_*_APP` |
 | `examples/control/` | Throw / Terminate / Validate / ResetContentDescriptor | `CONTROL_NODES_APP` |
+| `examples/callable/` | CallableFlowInvoke / AsyncInvoke+AsyncResponse / Input+Reply (local, no switch) | `CALLABLE_TARGET_APP` + `CALLABLE_CLIENT_APP` |
+| `examples/filescan/` | FileExists (directory poll, metadata only) + FileIterator → FileRead | `FILE_SCAN_APP` |
+| `examples/logging/` | Log4j node (own appenders) + Log node (activity log) | `LOG_APP` |
 | `examples/group/` | GroupScatter / GroupGather / GroupComplete (in-memory scatter-gather) | `GROUP_APP` |
 | `examples/dfdl/` | DFDL parse + serialize | `DFDL_DEMO_APP` |
 | `examples/policy/` | Policy projects and attachment | `POLICY_DEMO_APP` |

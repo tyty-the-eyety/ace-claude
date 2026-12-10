@@ -1,0 +1,17 @@
+-- Callable target: prices an order and reports what context crossed the call.
+CREATE COMPUTE MODULE PRICING_MF_Price
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		DECLARE qty INTEGER COALESCE(InputRoot.JSON.Data.qty, 1);
+		SET OutputRoot.Properties = InputRoot.Properties;
+		SET OutputRoot.JSON.Data.sku = InputRoot.JSON.Data.sku;
+		SET OutputRoot.JSON.Data.total = qty * 2.50;
+		SET OutputRoot.JSON.Data.pricedBy = SQL.BrokerName || '/' || ApplicationLabel || '/' || MessageFlowLabel;
+		-- What did the caller's context look like on this side?
+		SET OutputRoot.JSON.Data.seenEnvironmentVar = COALESCE(Environment.Variables.CallerTag, '(absent)');
+		SET OutputRoot.JSON.Data.seenLocalEnvVar = COALESCE(InputLocalEnvironment.Variables.CallerHint, '(absent)');
+		-- Does a change to Environment come back to the caller?
+		SET Environment.Variables.SetByTarget = 'yes';
+		RETURN TRUE;
+	END;
+END MODULE;

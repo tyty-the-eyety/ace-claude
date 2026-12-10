@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ecore:EPackage xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" xmlns:eflow="http://www.ibm.com/wbi/2005/eflow" xmlns:utility="http://www.ibm.com/wbi/2005/eflow_utility" xmlns:ComIbmCompute.msgnode="ComIbmCompute.msgnode" xmlns:ComIbmDatabase.msgnode="ComIbmDatabase.msgnode" xmlns:ComIbmDatabaseInput.msgnode="ComIbmDatabaseInput.msgnode" xmlns:ComIbmDatabaseRoute.msgnode="ComIbmDatabaseRoute.msgnode" xmlns:ComIbmMQOutput.msgnode="ComIbmMQOutput.msgnode" xmlns:ComIbmWSInput.msgnode="ComIbmWSInput.msgnode" xmlns:ComIbmWSReply.msgnode="ComIbmWSReply.msgnode" nsURI="DB_NODES_MF.msgflow" nsPrefix="DB_NODES_MF.msgflow">
+  <eClassifiers xmi:type="eflow:FCMComposite" name="FCMComposite_1">
+    <eSuperTypes href="http://www.ibm.com/wbi/2005/eflow#//FCMBlock"/>
+    <translation xmi:type="utility:ConstantString" string="DB_NODES_MF"/>
+    <composition>
+      <nodes xmi:type="ComIbmWSInput.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_1" location="60,60" URLSpecifier="/db/setup" messageDomainProperty="JSON">
+        <translation xmi:type="utility:ConstantString" string="/db/setup"/>
+      </nodes>
+      <nodes xmi:type="ComIbmDatabase.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_2" location="240,60" dataSource="PGDB" statement="esql://routine/#DB_NODES_MF_Setup.Main">
+        <translation xmi:type="utility:ConstantString" string="setup_tables"/>
+      </nodes>
+      <nodes xmi:type="ComIbmCompute.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_3" location="420,60" computeExpression="esql://routine/#DB_NODES_MF_Ok.Main">
+        <translation xmi:type="utility:ConstantString" string="Ok"/>
+      </nodes>
+      <nodes xmi:type="ComIbmWSReply.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_4" location="600,60" >
+        <translation xmi:type="utility:ConstantString" string="reply"/>
+      </nodes>
+      <nodes xmi:type="ComIbmWSInput.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_5" location="780,60" URLSpecifier="/db/insert" messageDomainProperty="JSON">
+        <translation xmi:type="utility:ConstantString" string="/db/insert"/>
+      </nodes>
+      <nodes xmi:type="ComIbmDatabase.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_6" location="60,180" dataSource="PGDB" statement="esql://routine/#DB_NODES_MF_InsertOrder.Main">
+        <translation xmi:type="utility:ConstantString" string="insert_order"/>
+      </nodes>
+      <nodes xmi:type="ComIbmWSInput.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_7" location="240,180" URLSpecifier="/db/update" messageDomainProperty="JSON">
+        <translation xmi:type="utility:ConstantString" string="/db/update"/>
+      </nodes>
+      <nodes xmi:type="ComIbmDatabase.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_8" location="420,180" dataSource="PGDB" statement="esql://routine/#DB_NODES_MF_UpdateOrder.Main">
+        <translation xmi:type="utility:ConstantString" string="update_order"/>
+      </nodes>
+      <nodes xmi:type="ComIbmWSInput.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_9" location="600,180" URLSpecifier="/db/delete" messageDomainProperty="JSON">
+        <translation xmi:type="utility:ConstantString" string="/db/delete"/>
+      </nodes>
+      <nodes xmi:type="ComIbmDatabase.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_10" location="780,180" dataSource="PGDB" statement="esql://routine/#DB_NODES_MF_DeleteOrder.Main">
+        <translation xmi:type="utility:ConstantString" string="delete_order"/>
+      </nodes>
+      <nodes xmi:type="ComIbmWSInput.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_11" location="60,300" URLSpecifier="/db/get" messageDomainProperty="JSON">
+        <translation xmi:type="utility:ConstantString" string="/db/get"/>
+      </nodes>
+      <nodes xmi:type="ComIbmCompute.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_12" location="240,300" computeExpression="esql://routine/#DB_NODES_MF_GetOrders.Main" dataSource="PGDB">
+        <translation xmi:type="utility:ConstantString" string="GetOrders"/>
+      </nodes>
+      <nodes xmi:type="ComIbmWSInput.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_13" location="420,300" URLSpecifier="/db/route" messageDomainProperty="JSON">
+        <translation xmi:type="utility:ConstantString" string="/db/route"/>
+      </nodes>
+      <nodes xmi:type="ComIbmDatabaseRoute.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_14" location="600,300" dataSourceName="{POLICY_DEMO_POLICIES}:DevPG" distributionMode="first" sqlQuery="SELECT ace_regions.tier FROM ace_regions WHERE ace_regions.region = ? ORDER BY ace_regions.tier ASC">
+        <translation xmi:type="utility:ConstantString" string="route_by_region_tier"/>
+        <outTerminals terminalNodeID="gold" dynamic="true" label="gold"/>
+        <outTerminals terminalNodeID="silver" dynamic="true" label="silver"/>
+        <queryElements tableName="ace_regions" columnName="tier" operator="ASC"/>
+        <queryElements tableName="ace_regions" columnName="region" operator="=" valueType="Element" value="$Body/Data/region"/>
+        <filterTable filterPattern="$ace_regions_tier = 'gold'" routingOutputTerminal="gold"/>
+        <filterTable filterPattern="$ace_regions_tier = 'silver'" routingOutputTerminal="silver"/>
+      </nodes>
+      <nodes xmi:type="ComIbmCompute.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_15" location="780,300" computeExpression="esql://routine/#DB_NODES_MF_RoutedGold.Main">
+        <translation xmi:type="utility:ConstantString" string="RoutedGold"/>
+      </nodes>
+      <nodes xmi:type="ComIbmCompute.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_16" location="60,420" computeExpression="esql://routine/#DB_NODES_MF_RoutedSilver.Main">
+        <translation xmi:type="utility:ConstantString" string="RoutedSilver"/>
+      </nodes>
+      <nodes xmi:type="ComIbmCompute.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_17" location="240,420" computeExpression="esql://routine/#DB_NODES_MF_RoutedDefault.Main">
+        <translation xmi:type="utility:ConstantString" string="RoutedDefault"/>
+      </nodes>
+      <nodes xmi:type="ComIbmCompute.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_18" location="420,420" computeExpression="esql://routine/#DB_NODES_MF_RoutedKeyNotFound.Main">
+        <translation xmi:type="utility:ConstantString" string="RoutedKeyNotFound"/>
+      </nodes>
+      <nodes xmi:type="ComIbmDatabaseInput.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_19" location="600,420" dataSource="PGDB" databaseInputExpression="esql://routine/#DB_NODES_MF_OrderEvents" waitInterval="3">
+        <translation xmi:type="utility:ConstantString" string="order_events"/>
+      </nodes>
+      <nodes xmi:type="ComIbmMQOutput.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_20" location="780,420" queueName="DB.EVENTS.OUT">
+        <translation xmi:type="utility:ConstantString" string="DB.EVENTS.OUT"/>
+      </nodes>
+      <nodes xmi:type="ComIbmWSInput.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_21" location="60,540" URLSpecifier="/db/event" messageDomainProperty="JSON">
+        <translation xmi:type="utility:ConstantString" string="/db/event"/>
+      </nodes>
+      <nodes xmi:type="ComIbmDatabase.msgnode:FCMComposite_1" xmi:id="FCMComposite_1_22" location="240,540" dataSource="PGDB" statement="esql://routine/#DB_NODES_MF_RaiseEvent.Main">
+        <translation xmi:type="utility:ConstantString" string="raise_event"/>
+      </nodes>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_1" sourceNode="FCMComposite_1_1" sourceTerminalName="OutTerminal.out" targetNode="FCMComposite_1_2" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_2" sourceNode="FCMComposite_1_2" sourceTerminalName="OutTerminal.out" targetNode="FCMComposite_1_3" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_3" sourceNode="FCMComposite_1_3" sourceTerminalName="OutTerminal.out" targetNode="FCMComposite_1_4" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_4" sourceNode="FCMComposite_1_5" sourceTerminalName="OutTerminal.out" targetNode="FCMComposite_1_6" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_5" sourceNode="FCMComposite_1_6" sourceTerminalName="OutTerminal.out" targetNode="FCMComposite_1_3" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_6" sourceNode="FCMComposite_1_7" sourceTerminalName="OutTerminal.out" targetNode="FCMComposite_1_8" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_7" sourceNode="FCMComposite_1_8" sourceTerminalName="OutTerminal.out" targetNode="FCMComposite_1_3" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_8" sourceNode="FCMComposite_1_9" sourceTerminalName="OutTerminal.out" targetNode="FCMComposite_1_10" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_9" sourceNode="FCMComposite_1_10" sourceTerminalName="OutTerminal.out" targetNode="FCMComposite_1_3" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_10" sourceNode="FCMComposite_1_11" sourceTerminalName="OutTerminal.out" targetNode="FCMComposite_1_12" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_11" sourceNode="FCMComposite_1_12" sourceTerminalName="OutTerminal.out" targetNode="FCMComposite_1_4" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_12" sourceNode="FCMComposite_1_13" sourceTerminalName="OutTerminal.out" targetNode="FCMComposite_1_14" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_13" sourceNode="FCMComposite_1_14" sourceTerminalName="gold" targetNode="FCMComposite_1_15" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_14" sourceNode="FCMComposite_1_14" sourceTerminalName="silver" targetNode="FCMComposite_1_16" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_15" sourceNode="FCMComposite_1_14" sourceTerminalName="OutTerminal.default" targetNode="FCMComposite_1_17" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_16" sourceNode="FCMComposite_1_14" sourceTerminalName="OutTerminal.keyNotFound" targetNode="FCMComposite_1_18" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_17" sourceNode="FCMComposite_1_15" sourceTerminalName="OutTerminal.out" targetNode="FCMComposite_1_4" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_18" sourceNode="FCMComposite_1_16" sourceTerminalName="OutTerminal.out" targetNode="FCMComposite_1_4" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_19" sourceNode="FCMComposite_1_17" sourceTerminalName="OutTerminal.out" targetNode="FCMComposite_1_4" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_20" sourceNode="FCMComposite_1_18" sourceTerminalName="OutTerminal.out" targetNode="FCMComposite_1_4" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_21" sourceNode="FCMComposite_1_19" sourceTerminalName="OutTerminal.out" targetNode="FCMComposite_1_20" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_22" sourceNode="FCMComposite_1_21" sourceTerminalName="OutTerminal.out" targetNode="FCMComposite_1_22" targetTerminalName="InTerminal.in"/>
+      <connections xmi:type="eflow:FCMConnection" xmi:id="FCMConnection_23" sourceNode="FCMComposite_1_22" sourceTerminalName="OutTerminal.out" targetNode="FCMComposite_1_3" targetTerminalName="InTerminal.in"/>
+    </composition>
+    <propertyOrganizer/>
+    <stickyBoard/>
+  </eClassifiers>
+</ecore:EPackage>

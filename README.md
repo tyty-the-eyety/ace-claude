@@ -89,6 +89,10 @@ dev-server work dir, vault key, queue manager, DSN).
 | MQTT publish/subscribe against Mosquitto | `MQTT_DEMO_APP` | `examples/mqtt/` |
 | Timer nodes: Scheduler (interval + cron), TimeoutNotification (automatic + controlled), TimeoutControl set/cancel, Timer policy | `TIMER_DEMO_APP` + `TIMER_DEMO_POLICIES` | `Timer.md`, `examples/timer/` |
 | Routing nodes: Route, Filter, RouteToLabel + Label, FlowOrder | `ROUTING_DEMO_APP` | `examples/routing/` |
+| Callable flows: CallableFlowInvoke, AsyncInvoke/AsyncResponse, Input/Reply (local) | `CALLABLE_TARGET_APP` + `CALLABLE_CLIENT_APP` | `examples/callable/` |
+| Directory polling: FileExists (list + per-file modes), FileIterator → FileRead | `FILE_SCAN_APP` | `examples/filescan/` |
+| Database node family: Database, DatabaseInput (event polling), DatabaseRoute | `DB_NODES_APP` | `examples/dbfamily/` |
+| Logging: Log4j node (Log4j 2 appenders), Log node (activity log) | `LOG_APP` | `examples/logging/` |
 | Flow control: Throw, Terminate, Validate, ResetContentDescriptor | `CONTROL_NODES_APP` | `examples/control/` |
 | Group nodes: GroupScatter, GroupGather, GroupComplete | `GROUP_APP` | `examples/group/` |
 | REST request nodes: RESTRequest (spec-driven, query parameters) and the async request/response pair, vs the Swagger Petstore | `REST_DEMO_APP` | `REST.md`, `examples/rest/` |

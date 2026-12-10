@@ -1,0 +1,13 @@
+-- Callable flow in the SAME application as its caller.
+CREATE COMPUTE MODULE LOCAL_MF_Echo
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		SET OutputRoot.Properties = InputRoot.Properties;
+		SET OutputRoot.JSON.Data.echo = InputRoot.JSON.Data;
+		SET OutputRoot.JSON.Data.pricedBy = ApplicationLabel || '/' || MessageFlowLabel;
+		SET OutputRoot.JSON.Data.seenEnvironmentVar = COALESCE(Environment.Variables.CallerTag, '(absent)');
+		SET OutputRoot.JSON.Data.seenLocalEnvVar = COALESCE(InputLocalEnvironment.Variables.CallerHint, '(absent)');
+		SET Environment.Variables.SetByTarget = 'yes';
+		RETURN TRUE;
+	END;
+END MODULE;

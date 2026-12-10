@@ -1,0 +1,150 @@
+-- Database node family against PostgreSQL (ODBC DSN PGDB; DatabaseRoute uses the DevPG JDBCProviders policy).
+
+-- Database node: DATABASE module. It can read Root/LocalEnvironment and write to the database,
+-- but the message passes through unchanged.
+CREATE DATABASE MODULE DB_NODES_MF_Setup
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		PASSTHRU('CREATE TABLE IF NOT EXISTS ace_orders (id INTEGER PRIMARY KEY, sku VARCHAR(20), qty INTEGER, region VARCHAR(10))');
+		PASSTHRU('CREATE TABLE IF NOT EXISTS ace_regions (region VARCHAR(10) PRIMARY KEY, tier VARCHAR(10))');
+		PASSTHRU('CREATE TABLE IF NOT EXISTS ace_order_events (event_id SERIAL PRIMARY KEY, order_id INTEGER, status CHAR(1) DEFAULT ''N'')');
+		PASSTHRU('DELETE FROM ace_order_events');
+		PASSTHRU('DELETE FROM ace_orders');
+		PASSTHRU('DELETE FROM ace_regions');
+		PASSTHRU('INSERT INTO ace_regions VALUES (''EU'',''gold''), (''US'',''silver''), (''LATAM'',''bronze'')');
+		RETURN TRUE;
+	END;
+END MODULE;
+
+CREATE DATABASE MODULE DB_NODES_MF_InsertOrder
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		DECLARE d REFERENCE TO Root.JSON.Data;
+		PASSTHRU('INSERT INTO ace_orders (id, sku, qty, region) VALUES (?, ?, ?, ?)', d.id, d.sku, d.qty, d.region);
+		RETURN TRUE;
+	END;
+END MODULE;
+
+CREATE DATABASE MODULE DB_NODES_MF_UpdateOrder
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		PASSTHRU('UPDATE ace_orders SET qty = ? WHERE id = ?', Root.JSON.Data.qty, Root.JSON.Data.id);
+		RETURN TRUE;
+	END;
+END MODULE;
+
+CREATE DATABASE MODULE DB_NODES_MF_DeleteOrder
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		PASSTHRU('DELETE FROM ace_orders WHERE id = ?', Root.JSON.Data.id);
+		RETURN TRUE;
+	END;
+END MODULE;
+
+CREATE DATABASE MODULE DB_NODES_MF_RaiseEvent
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		PASSTHRU('INSERT INTO ace_order_events (order_id) VALUES (?)', Root.JSON.Data.id);
+		RETURN TRUE;
+	END;
+END MODULE;
+
+CREATE COMPUTE MODULE DB_NODES_MF_Ok
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		SET OutputRoot.Properties = InputRoot.Properties;
+		SET OutputRoot.JSON.Data.ok = TRUE;
+		SET OutputRoot.JSON.Data.request = InputRoot.JSON.Data;
+		RETURN TRUE;
+	END;
+END MODULE;
+
+CREATE COMPUTE MODULE DB_NODES_MF_GetOrders
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		SET OutputRoot.Properties = InputRoot.Properties;
+		CREATE FIELD OutputRoot.JSON.Data.orders IDENTITY (JSON.Array)orders;
+		SET OutputRoot.JSON.Data.orders.Item[] = PASSTHRU('SELECT id, sku, qty, region FROM ace_orders ORDER BY id');
+		RETURN TRUE;
+	END;
+END MODULE;
+
+CREATE COMPUTE MODULE DB_NODES_MF_RoutedGold
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		SET OutputRoot.Properties = InputRoot.Properties;
+		SET OutputRoot.JSON.Data.terminal = 'gold';
+		SET OutputRoot.JSON.Data.request = InputRoot.JSON.Data;
+		RETURN TRUE;
+	END;
+END MODULE;
+
+CREATE COMPUTE MODULE DB_NODES_MF_RoutedSilver
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		SET OutputRoot.Properties = InputRoot.Properties;
+		SET OutputRoot.JSON.Data.terminal = 'silver';
+		SET OutputRoot.JSON.Data.request = InputRoot.JSON.Data;
+		RETURN TRUE;
+	END;
+END MODULE;
+
+CREATE COMPUTE MODULE DB_NODES_MF_RoutedDefault
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		SET OutputRoot.Properties = InputRoot.Properties;
+		SET OutputRoot.JSON.Data.terminal = 'default';
+		SET OutputRoot.JSON.Data.request = InputRoot.JSON.Data;
+		RETURN TRUE;
+	END;
+END MODULE;
+
+CREATE COMPUTE MODULE DB_NODES_MF_RoutedKeyNotFound
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		SET OutputRoot.Properties = InputRoot.Properties;
+		SET OutputRoot.JSON.Data.terminal = 'keyNotFound';
+		SET OutputRoot.JSON.Data.request = InputRoot.JSON.Data;
+		RETURN TRUE;
+	END;
+END MODULE;
+
+-- DatabaseInput node: DATABASEEVENT module with three procedures, no Main.
+-- ReadEvents lists pending events: each Event[n] needs a 'Usr' folder and a 'Key' field (case-sensitive;
+-- ACE uses Key so an event that is already dispatched is not dispatched again). BuildMessage builds Root for
+-- one event, and EndEvent marks it done. The Toolkit also requires HandleDatabaseError(IN CHARACTER).
+CREATE DATABASEEVENT MODULE DB_NODES_MF_OrderEvents
+	CREATE PROCEDURE ReadEvents(IN NewEvents REFERENCE)
+	BEGIN
+		DECLARE rows ROW;
+		SET rows.r[] = PASSTHRU('SELECT event_id, order_id FROM ace_order_events WHERE status = ''N'' ORDER BY event_id');
+		DECLARE i INTEGER 1;
+		FOR r AS rows.r[] DO
+			SET NewEvents.Event[i].Key = r.event_id;
+			SET NewEvents.Event[i].Usr.EventId = r.event_id;
+			SET NewEvents.Event[i].Usr.OrderId = r.order_id;
+			SET i = i + 1;
+		END FOR;
+	END;
+
+	CREATE PROCEDURE BuildMessage(IN DispatchedEvent REFERENCE)
+	BEGIN
+		DECLARE rows ROW;
+		SET rows.r[] = PASSTHRU('SELECT id, sku, qty, region FROM ace_orders WHERE id = ?', DispatchedEvent.Usr.OrderId);
+		SET Root.Properties.CodedCharSetId = 1208;
+		SET Root.JSON.Data.eventId = DispatchedEvent.Usr.EventId;
+		SET Root.JSON.Data.orderId = DispatchedEvent.Usr.OrderId;
+		SET Root.JSON.Data.order = rows.r[1];
+	END;
+
+	CREATE PROCEDURE EndEvent(IN DispatchedEvent REFERENCE)
+	BEGIN
+		PASSTHRU('UPDATE ace_order_events SET status = ''P'' WHERE event_id = ?', DispatchedEvent.Usr.EventId);
+	END;
+
+	CREATE PROCEDURE HandleDatabaseError(IN FunctionName CHARACTER)
+	BEGIN
+		THROW USER EXCEPTION VALUES (SQLCODE, SQLSTATE, SQLNATIVEERROR, SQLERRORTEXT,
+			'DatabaseInput ' || FunctionName || ' failed');
+	END;
+END MODULE;

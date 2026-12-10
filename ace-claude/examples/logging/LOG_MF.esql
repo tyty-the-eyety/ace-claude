@@ -1,0 +1,29 @@
+-- Log4j node: logText defaults to $Environment.Variables.Log4j.LogText$, so set it before the node.
+CREATE COMPUTE MODULE LOG_MF_SetLogText
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		SET OutputRoot = InputRoot;
+		SET Environment.Variables.Log4j.LogText = 'Order ' || COALESCE(InputRoot.JSON.Data.sku, '?') || ' received';
+		RETURN TRUE;
+	END;
+END MODULE;
+
+CREATE COMPUTE MODULE LOG_MF_ReplyOk
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		SET OutputRoot.Properties = InputRoot.Properties;
+		SET OutputRoot.JSON.Data.logged = TRUE;
+		SET OutputRoot.JSON.Data.request = InputRoot.JSON.Data;
+		RETURN TRUE;
+	END;
+END MODULE;
+
+-- Sets a plain Environment variable (NOT Log4j.LogText) for $Environment...$ substitution in logText.
+CREATE COMPUTE MODULE LOG_MF_SetEnvSku
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		SET OutputRoot = InputRoot;
+		SET Environment.Variables.Sku = InputRoot.JSON.Data.sku;
+		RETURN TRUE;
+	END;
+END MODULE;

@@ -1,0 +1,48 @@
+-- FileExists + FileIterator: poll a directory for files, then read each one.
+
+-- One message per file from FileIterator, after FileRead has loaded the content.
+CREATE COMPUTE MODULE FILE_SCAN_MF_PerFile
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		DECLARE f REFERENCE TO InputLocalEnvironment.Destination.File;
+		SET OutputRoot.Properties = InputRoot.Properties;
+		SET OutputRoot.JSON.Data.event = 'file';
+		SET OutputRoot.JSON.Data.name = f.Name;
+		SET OutputRoot.JSON.Data.position = CAST(f.NumberInList AS CHARACTER) || ' of ' || CAST(f.TotalInList AS CHARACTER);
+		SET OutputRoot.JSON.Data.content = CAST(InputRoot.BLOB.BLOB AS CHARACTER CCSID 1208);
+		RETURN TRUE;
+	END;
+END MODULE;
+
+-- FileIterator EOD (or FileExists in list mode): LocalEnvironment.Files holds the whole list.
+CREATE COMPUTE MODULE FILE_SCAN_MF_BatchDone
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		SET OutputRoot.Properties = InputRoot.Properties;
+		SET OutputRoot.JSON.Data.event = 'batch';
+		SET OutputRoot.JSON.Data.directory = InputLocalEnvironment.Files.File[1].Directory;
+		SET OutputRoot.JSON.Data.total = InputLocalEnvironment.Files.TotalInList;
+		CREATE FIELD OutputRoot.JSON.Data.names IDENTITY (JSON.Array)names;
+		DECLARE i INTEGER 1;
+		DECLARE f REFERENCE TO InputLocalEnvironment.Files.File[1];
+		WHILE LASTMOVE(f) DO
+			SET OutputRoot.JSON.Data.names.Item[i] = f.Name;
+			SET i = i + 1;
+			MOVE f NEXTSIBLING REPEAT TYPE NAME;
+		END WHILE;
+		RETURN TRUE;
+	END;
+END MODULE;
+
+-- FileExists with listMode=false: one message per file, metadata only, no content.
+CREATE COMPUTE MODULE FILE_SCAN_MF_Announce
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		SET OutputRoot.Properties = InputRoot.Properties;
+		SET OutputRoot.JSON.Data.event = 'arrived';
+		SET OutputRoot.JSON.Data.name = InputLocalEnvironment.File.Name;
+		SET OutputRoot.JSON.Data.isEmpty = InputLocalEnvironment.File.IsEmpty;
+		SET OutputRoot.JSON.Data.hasBody = CASE WHEN InputRoot.*[2] IS NULL THEN 'no' ELSE 'yes' END;
+		RETURN TRUE;
+	END;
+END MODULE;

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration status="WARN">
+  <Appenders>
+    <File name="OrdersFile" fileName="/var/log/ace/orders.log">
+      <PatternLayout pattern="%d{ISO8601} %-5p [%c] %m%n"/>
+    </File>
+    <File name="AuditFile" fileName="/var/log/ace/audit.log">
+      <PatternLayout pattern="%d{ISO8601} %-5p [%c] %m%n"/>
+    </File>
+  </Appenders>
+  <Loggers>
+    <Logger name="orders" level="INFO" additivity="false"><AppenderRef ref="OrdersFile"/></Logger>
+    <Logger name="audit" level="WARN" additivity="false"><AppenderRef ref="AuditFile"/></Logger>
+    <Root level="OFF"/>
+  </Loggers>
+</Configuration>

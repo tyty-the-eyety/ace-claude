@@ -1260,3 +1260,49 @@ Working example: `examples/control/`.
   later in whichever node first reads the body.
 - **Validate:** terminals are `match`/`failure`. An unwired `failure` throws BIP4162E.
 
+## Callable flows: Invoke / AsyncInvoke / AsyncResponse (runtime-proven 2026-12-10)
+
+Working example: `examples/callable/`. Two apps on one standalone server. No switch server or policy is needed for local calls.
+- `targetApplication` + `targetEndpointName` must match the target app's name and the `callableInputEndpoint` of its
+  CallableFlowInput. This applies even when the target is in the same app.
+- **Wire `failure`.** A target exception (with its original exception list) and an undeployed endpoint (BIP6406, immediate)
+  both come out on **`failure`**. The `error` terminal never fired.
+- **Sync:** `LocalEnvironment` reaches the target, but `Environment` does not, and changes the target makes to `Environment` don't come back.
+- **Async:** AsyncInvoke `out` fires once the request is sent. AsyncResponse (matching `asyncResponseCorrelator`) is a
+  separate input in the same flow. It restores the HTTP `RequestIdentifier`, so it can end in an HTTPReply. Other state goes through
+  **`Environment.CallableFlow.UserContext`**: plain `Environment` and `LocalEnvironment` variables are not restored.
+
+## FileExists + FileIterator (runtime-proven 2026-12-10)
+
+Working example: `examples/filescan/`.
+- **FileExists is an input node that never reads content.** It polls a directory and puts only metadata in
+  LocalEnvironment: `File.*` per file (`listMode=false`) or `Files.File[n]` + `TotalInList` in one message (`listMode=true`).
+- **FileIterator** emits one message per file with `LocalEnvironment.Destination.File.Directory/Name`, which is FileRead's
+  default location, plus `NumberInList`/`TotalInList`. Then it emits `EOD` with the original list.
+  `FileExists → FileIterator → FileRead` needs no ESQL.
+- **`deleteFileAction=never` means the flow owns cleanup.** If no node (e.g. FileRead `fileDispositionAction=delete`)
+  removes the file, the node blocks the directory (BIP9944S/BIP9934S logged on every poll) until the file is removed by hand.
+
+## Database node family: Database / DatabaseInput / DatabaseRoute (runtime-proven 2026-12-10)
+
+Working example: `examples/dbfamily/` (Postgres; ODBC for Database/DatabaseInput, JDBC policy for DatabaseRoute).
+- **Database node:** `statement="esql://routine/#Mod.Main"` → `CREATE DATABASE MODULE`. It sees `Root` and writes to the DB, and the
+  message passes through **unchanged**.
+- **DataInsert/DataUpdate/DataDelete take a graphical map, not ESQL.** With an `esql://` statement, `ibmint package` crashes
+  (MissingResourceException, BIP15206E) and mqsicreatebar reports "Unable to locate map". Use a Database node instead.
+- **DatabaseRoute** (no longer unproven): grid encoding as DatabaseRetrieve, filter XPath over `$<table>_<column>`, dynamic
+  terminals. No filter match → `default`; no row → `keyNotFound`. mqsicreatebar gives the same false grid errors as
+  DatabaseRetrieve, so use ibmint.
+- **DatabaseInput:** `databaseInputExpression="esql://routine/#Mod"` (no `.Main`) → `CREATE DATABASEEVENT MODULE` with
+  `ReadEvents` / `BuildMessage` / `EndEvent` / `HandleDatabaseError` (the last is required by the Toolkit only). Each event needs
+  `Key` + `Usr` (case-sensitive). ReadEvents commits in its own transaction before dispatch; BuildMessage + EndEvent run in the flow's transaction.
+
+## Log + Log4j nodes (runtime-proven 2026-12-10)
+
+Working example: `examples/logging/`.
+- **Log4j node** → your Log4j 2 appenders. Configure with `ResourceManagers.Log4jManager.configFile` in server.conf.yaml.
+  `logText` placeholders: `$Environment...$` resolves, `$Root...$` does **not** (it is printed as `{Root...}`).
+  If `Environment.Variables.Log4j.LogText` is set, it overrides the node's own `logText`. Clear it between nodes.
+- **Log node** → the flow's **activity log** (admin REST `activity-log-manager`), not the console. `logLevel="info"` →
+  BIP10206I and `"error"` → BIP10205E. There is no warning level: `warn` and `warning` fall back to info.
+

@@ -1,0 +1,125 @@
+-- Callable flow client: sync invoke, error paths, same-app invoke, async invoke.
+CREATE COMPUTE MODULE CALL_MF_SetContext
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		SET OutputRoot = InputRoot;
+		SET OutputLocalEnvironment = InputLocalEnvironment;
+		SET Environment.Variables.CallerTag = 'env-from-caller';
+		SET OutputLocalEnvironment.Variables.CallerHint = 'le-from-caller';
+		RETURN TRUE;
+	END;
+END MODULE;
+
+CREATE COMPUTE MODULE CALL_MF_AfterCall
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		SET OutputRoot.Properties = InputRoot.Properties;
+		SET OutputRoot.JSON.Data.terminal = 'out';
+		SET OutputRoot.JSON.Data.reply = InputRoot.JSON.Data;
+		SET OutputRoot.JSON.Data.callerSeesSetByTarget = COALESCE(Environment.Variables.SetByTarget, '(absent)');
+		SET OutputRoot.JSON.Data.callerStillHasLocalEnvVar = COALESCE(InputLocalEnvironment.Variables.CallerHint, '(absent)');
+		RETURN TRUE;
+	END;
+END MODULE;
+
+CREATE COMPUTE MODULE CALL_MF_FromOut
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		SET OutputRoot.Properties = InputRoot.Properties;
+		SET OutputRoot.JSON.Data.terminal = 'out';
+		SET OutputRoot.JSON.Data.reply = InputRoot.JSON.Data;
+		RETURN TRUE;
+	END;
+END MODULE;
+
+CREATE PROCEDURE DescribeExceptions(IN exList REFERENCE, IN target REFERENCE)
+BEGIN
+	-- Walk to the deepest exception entry and copy its number, text and inserts.
+	DECLARE ex REFERENCE TO exList.*[1];
+	DECLARE num INTEGER;
+	DECLARE txt CHARACTER;
+	DECLARE deepest REFERENCE TO exList;
+	WHILE LASTMOVE(ex) DO
+		IF ex.Number IS NOT NULL THEN
+			SET num = ex.Number;
+			SET txt = ex.Text;
+			MOVE deepest TO ex;
+		END IF;
+		MOVE ex LASTCHILD;
+	END WHILE;
+	SET target.number = num;
+	SET target.text = txt;
+	DECLARE i INTEGER 1;
+	DECLARE ins REFERENCE TO deepest.Insert[1];
+	CREATE FIELD target.inserts IDENTITY (JSON.Array)inserts;
+	WHILE LASTMOVE(ins) DO
+		SET target.inserts.Item[i] = ins.Text;
+		SET i = i + 1;
+		MOVE ins NEXTSIBLING REPEAT TYPE NAME;
+	END WHILE;
+END;
+
+CREATE COMPUTE MODULE CALL_MF_FromError
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		SET OutputRoot.Properties = InputRoot.Properties;
+		SET OutputRoot.JSON.Data.terminal = 'error';
+		DECLARE tgt REFERENCE TO OutputRoot;
+		CREATE LASTCHILD OF OutputRoot.JSON.Data AS tgt NAME 'exception';
+		CALL DescribeExceptions(InputExceptionList, tgt);
+		SET OutputRoot.JSON.Data.bodyOnErrorTerminal = InputRoot.JSON.Data;
+		SET OutputLocalEnvironment.Destination.HTTP.ReplyStatusCode = 502;
+		RETURN TRUE;
+	END;
+END MODULE;
+
+CREATE COMPUTE MODULE CALL_MF_FromFailure
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		SET OutputRoot.Properties = InputRoot.Properties;
+		SET OutputRoot.JSON.Data.terminal = 'failure';
+		DECLARE tgt REFERENCE TO OutputRoot;
+		CREATE LASTCHILD OF OutputRoot.JSON.Data AS tgt NAME 'exception';
+		CALL DescribeExceptions(InputExceptionList, tgt);
+		SET OutputLocalEnvironment.Destination.HTTP.ReplyStatusCode = 504;
+		RETURN TRUE;
+	END;
+END MODULE;
+
+CREATE COMPUTE MODULE CALL_MF_Accepted
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		SET OutputRoot.Properties = InputRoot.Properties;
+		SET OutputRoot.JSON.Data.status = 'accepted';
+		SET OutputLocalEnvironment.Destination.HTTP.ReplyStatusCode = 202;
+		RETURN TRUE;
+	END;
+END MODULE;
+
+CREATE COMPUTE MODULE CALL_MF_AsyncResult
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		SET OutputRoot.Properties = InputRoot.Properties;
+		SET OutputRoot.JSON.Data.terminal = 'asyncResponse.out';
+		SET OutputRoot.JSON.Data.reply = InputRoot.JSON.Data;
+		-- Which parts of the invoking thread's context came back with the reply?
+		SET OutputRoot.JSON.Data.restoredRequestIdentifier =
+			CASE WHEN InputLocalEnvironment.Destination.HTTP.RequestIdentifier IS NULL THEN 'no' ELSE 'yes' END;
+		SET OutputRoot.JSON.Data.restoredLocalEnvVar = COALESCE(InputLocalEnvironment.Variables.CallerHint, '(absent)');
+		SET OutputRoot.JSON.Data.environmentSetByTarget = COALESCE(Environment.Variables.SetByTarget, '(absent)');
+		SET OutputRoot.JSON.Data.userContextOrderRef = COALESCE(Environment.CallableFlow.UserContext.OrderRef, '(absent)');
+		SET OutputRoot.JSON.Data.plainEnvironmentVar = COALESCE(Environment.Variables.NotCarried, '(absent)');
+		RETURN TRUE;
+	END;
+END MODULE;
+
+CREATE COMPUTE MODULE CALL_MF_SetUserContext
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		SET OutputRoot = InputRoot;
+		-- Environment.CallableFlow.UserContext is carried from the AsyncInvoke thread to the AsyncResponse thread.
+		SET Environment.CallableFlow.UserContext.OrderRef = 'ORD-' || InputRoot.JSON.Data.sku;
+		SET Environment.Variables.NotCarried = 'plain Environment';
+		RETURN TRUE;
+	END;
+END MODULE;
